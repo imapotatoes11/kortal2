@@ -3,12 +3,29 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { ThemeSwitcher } from './theme-switcher';
 import { Button } from './ui/button';
-import { Laptop, Moon, Sun } from "lucide-react";
+import { Info, Laptop, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from 'next-themes';
 
-const FloatingFooter = () => {
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import Code from './kui/code';
+
+interface FloatingFooterProps {
+    user: any;
+}
+const FloatingFooter = ({ user }: FloatingFooterProps) => {
     const [isExpanded, setIsExpanded] = useState(false);
-    const [themeModalOpen, setThemeModalOpen] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
     const { theme, setTheme } = useTheme();
 
     return (
@@ -21,7 +38,7 @@ const FloatingFooter = () => {
             transition={{ duration: 0.75, type: "spring" }}
             className="fixed bottom-4 left-4 bg-white dark:bg-zinc-950 rounded-lg shadow-lg overflow-hidden"
             onMouseEnter={() => { setIsExpanded(true) }}
-            onMouseLeave={() => { if (!themeModalOpen) setIsExpanded(false) }}
+            onMouseLeave={() => { if (!modalOpen) setIsExpanded(false) }}
         >
             <AnimatePresence>
                 {isExpanded && (
@@ -36,26 +53,74 @@ const FloatingFooter = () => {
                         <button className="bg-blue-500 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-600 transition-colors">
                             Contact Us
                         </button> */}
-                        <p className="text-xs">
-                            Powered by{" "}<br />
-                            <a
-                                href="https://github.com/imapotatoes11"
-                                target="_blank"
-                                className="font-bold hover:underline"
-                                rel="noreferrer"
-                            >
-                                @imapotatoes11
-                            </a>
-                        </p>
+                        <div className="flex flex-row gap-2 items-center justify-between">
+                            <p className="text-xs">
+                                Powered by{" "}<br />
+                                <a
+                                    href="https://github.com/imapotatoes11"
+                                    target="_blank"
+                                    className="font-bold hover:underline"
+                                    rel="noreferrer"
+                                >
+                                    @imapotatoes11
+                                </a>
+                            </p>
+                            <Dialog onOpenChange={(open) => { setModalOpen(open); if (!open) setIsExpanded(false) }}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" className="w-fit">
+                                        {/* <Settings size={16} /> */}
+                                        <Info size={16} />
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="_sm:max-w-[425px]">
+                                    <DialogHeader>
+                                        <DialogTitle className="text-2xl">Info</DialogTitle>
+                                        <DialogDescription>
+                                            Powered by <a href="https://github.com/imapotatoes11" className="font-bold hover:underline" rel="noreferrer" target="_blank">@imapotatoes11</a>
+                                            <br />
+                                            <span className="flex flex-row gap-1.5 justify-start items-center">Build<Code>v0.0.2</Code></span>
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    {/* <div className="grid gap-4 py-4">
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="name" className="text-right">
+                                                Name
+                                            </Label>
+                                            <Input id="name" value="Pedro Duarte" className="col-span-3" />
+                                        </div>
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="username" className="text-right">
+                                                Username
+                                            </Label>
+                                            <Input id="username" value="@peduarte" className="col-span-3" />
+                                        </div>
+                                    </div> */}
+                                    <div className="flex flex-col justify-start">
+                                        <h2 className="text-lg font-bold">User Information</h2>
+                                        <p>Status: {user?.role || "Not logged in"}</p>
+                                        <p>Email: {user?.email || "--"}</p><br />
+                                        <p>User Agent:</p>
+                                        <pre className="text-xs font-mono p-3 rounded border max-h-48 overflow-auto w-full">
+                                            {JSON.stringify(user, null, 2)}
+                                        </pre>
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button>Close</Button>
+                                        </DialogClose>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
+                        </div>
                         {/* <ThemeSwitcher /> */}
                         <div className="flex flex-row gap-2 justify-between">
-                            <Button onClick={() => setTheme('light')} variant="ghost" className="w-full">
+                            <Button onClick={() => setTheme('light')} variant={theme === "light" ? "secondary" : "ghost"} className="w-full">
                                 <Sun size={16} />
                             </Button>
-                            <Button onClick={() => setTheme('dark')} variant="ghost" className="w-full">
+                            <Button onClick={() => setTheme('dark')} variant={theme === "dark" ? "secondary" : "ghost"} className="w-full">
                                 <Moon size={16} />
                             </Button>
-                            <Button onClick={() => setTheme('system')} variant="ghost" className="w-full">
+                            <Button onClick={() => setTheme('system')} variant={theme === "system" ? "secondary" : "ghost"} className="w-full">
                                 <Laptop size={16} />
                             </Button>
                         </div>

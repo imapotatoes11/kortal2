@@ -5,6 +5,7 @@ import { InfoIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import QuoteCard from "@/components/quote-card";
+import Hero from "@/components/protected/hero";
 
 export default async function ProtectedPage() {
     const supabase = await createClient();
@@ -27,6 +28,9 @@ export default async function ProtectedPage() {
                     This is a protected page that you can only see as an authenticated
                     user
                 </div>
+            </div>
+            <div className="w-full">
+                <Hero />
             </div>
             <div className="flex flex-col gap-2 items-start">
                 <h2 className="font-bold text-2xl mb-4">Your user details</h2>
