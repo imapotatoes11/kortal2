@@ -29,7 +29,7 @@ export const Meteors = ({ number = 20 }: MeteorsProps) => {
                 <span
                     key={idx}
                     className={cn(
-                        "pointer-events-none fixed left-0 top-0 size-1 rotate-[215deg] animate-meteor rounded-full bg-slate-500 shadow-[0_0_0_1px_#ffffff10]",
+                        "pointer-events-none z-10 fixed left-0 top-0 size-1 rotate-[215deg] animate-meteor rounded-full bg-slate-500 shadow-[0_0_0_1px_#ffffff10]",
                     )}
                     style={style}
                 >

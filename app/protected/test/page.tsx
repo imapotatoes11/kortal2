@@ -3,6 +3,8 @@ import FetchDataSteps from "@/components/tutorial/fetch-data-steps";
 import { createClient } from "@/utils/supabase/server";
 import { InfoIcon } from "lucide-react";
 import { redirect } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import QuoteCard from "@/components/quote-card";
 
 export default async function ProtectedPage() {
     const supabase = await createClient();
@@ -35,7 +37,8 @@ export default async function ProtectedPage() {
             <div>
                 <h2 className="font-bold text-2xl mb-4">Next steps</h2>
                 {/* <FetchDataSteps /> */}
-                {`${JSON.stringify(quotes, null, 2)}`}
+                {/* {`${JSON.stringify(quotes, null, 2)}`} */}
+                <QuoteCard quotes={quotes || []} />
             </div>
         </div>
     );
