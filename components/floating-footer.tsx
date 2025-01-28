@@ -138,7 +138,10 @@ const FloatingFooter = ({ user }: FloatingFooterProps) => {
                             exit: { duration: 0.1, type: "ease" }
                         }}
                         className="w-12 h-12 rounded-full bg-white dark:bg-zinc-950 flex items-center justify-center">
-                        <div className="w-4 h-4 bg-zinc-700 dark:bg-zinc-200 shadow-lg rounded-full" />
+                        {/* <div className="w-4 h-4 bg-zinc-700 dark:bg-zinc-200 shadow-lg rounded-full" /> */}
+                        {theme === "light" && <Sun size={16} />}
+                        {theme === "dark" && <Moon size={16} />}
+                        {theme === "system" && <Laptop size={16} />}
                     </motion.div>
                 )}
             </AnimatePresence>

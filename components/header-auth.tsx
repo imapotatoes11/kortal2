@@ -11,6 +11,13 @@ export default async function AuthButton() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // const { data: profile } = await supabase.from("display_names").select("*").eq("id", user?.id).single();
+  const { data: profile } = await supabase
+    .from("display_names")
+    .select("*")
+    .eq("email", user?.email)
+    .limit(1)
+    .single();
 
   if (!hasEnvVars) {
     return (
@@ -50,7 +57,13 @@ export default async function AuthButton() {
   }
   return user ? (
     <div className="flex items-center gap-4">
-      Hey, {user.email}!
+      {(() => {
+        const hour = new Date().getHours();
+        if (hour < 12) return "Good Morning";
+        if (hour < 17) return "Good Afternoon";
+        return "Good Evening";
+      })()},
+      {" "}{profile?.display_name}!
       <form action={signOutAction}>
         <Button type="submit" variant={"outline"}>
           Sign out
