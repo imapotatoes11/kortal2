@@ -21,39 +21,57 @@ const AnimatedCountdown = ({ hours, minutes, seconds }: {
 }) => {
     return (
         <div className="flex flex-row gap-1">
-            <AnimatePresence mode="wait">
-                <motion.span
-                    key={hours}
-                    initial={{ opacity: 0, y: 10, scale: 0.75 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -5, scale: 0.75 }}
-                    transition={{ duration: 0.2, type: 'ease' }}
-                >
-                    {hours}h
-                </motion.span>
-            </AnimatePresence>
-            <AnimatePresence mode="wait">
-                <motion.span
-                    key={minutes}
-                    initial={{ opacity: 0, y: 10, scale: 0.75 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -5, scale: 0.75 }}
-                    transition={{ duration: 0.2, type: 'ease' }}
-                >
-                    {minutes}m
-                </motion.span>
-            </AnimatePresence>
-            <AnimatePresence mode="wait">
-                <motion.span
-                    key={seconds}
-                    initial={{ opacity: 0, y: 10, scale: 0.75 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -5, scale: 0.75 }}
-                    transition={{ duration: 0.2, type: 'ease' }}
-                >
-                    {seconds}s
-                </motion.span>
-            </AnimatePresence>
+            {hours > 0 ? (
+                <>
+                    <AnimatePresence mode="wait">
+                        <motion.span
+                            key={hours}
+                            initial={{ opacity: 0, y: 10, scale: 0.75 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -5, scale: 0.75 }}
+                            transition={{ duration: 0.2, type: 'ease' }}
+                        >
+                            {hours}h
+                        </motion.span>
+                    </AnimatePresence>
+                    <AnimatePresence mode="wait">
+                        <motion.span
+                            key={minutes}
+                            initial={{ opacity: 0, y: 10, scale: 0.75 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -5, scale: 0.75 }}
+                            transition={{ duration: 0.2, type: 'ease' }}
+                        >
+                            {minutes}m
+                        </motion.span>
+                    </AnimatePresence>
+                </>
+            ) : (
+                <>
+                    <AnimatePresence mode="wait">
+                        <motion.span
+                            key={minutes}
+                            initial={{ opacity: 0, y: 10, scale: 0.75 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -5, scale: 0.75 }}
+                            transition={{ duration: 0.2, type: 'ease' }}
+                        >
+                            {minutes}m
+                        </motion.span>
+                    </AnimatePresence>
+                    <AnimatePresence mode="wait">
+                        <motion.span
+                            key={seconds}
+                            initial={{ opacity: 0, y: 10, scale: 0.75 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -5, scale: 0.75 }}
+                            transition={{ duration: 0.2, type: 'ease' }}
+                        >
+                            {seconds}s
+                        </motion.span>
+                    </AnimatePresence>
+                </>
+            )}
         </div>
     );
 };

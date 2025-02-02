@@ -64,11 +64,16 @@ export default async function AuthButton() {
         return "Good Evening";
       })()},
       {" "}{profile?.display_name}!
-      <form action={signOutAction}>
-        <Button type="submit" variant={"outline"}>
-          Sign out
+      <div className="flex items-center gap-2">
+        <Button variant="default">
+          New Event
         </Button>
-      </form>
+        <form action={signOutAction}>
+          <Button type="submit" variant={"outline"}>
+            Sign out
+          </Button>
+        </form>
+      </div>
     </div>
   ) : (
     <div className="flex gap-2">
