@@ -88,7 +88,7 @@ const AnimatedDateTime = ({ datetime, isAm }: { datetime: string, isAm: boolean 
     ];
 
     return (
-        <div className="flex flex-row gap-0 text-lg align-top">
+        <div className="flex flex-row gap-0 text-2xl font-medium align-top">
             {/* Date segments - existing code */}
             {dateSegments.map((segment, index) => (
                 <React.Fragment key={segment.key}>
@@ -215,7 +215,7 @@ export default function Hero() {
     }, [nextEvent]);
 
     return (
-        <div className="h-96 w-full flex items-center justify-center">
+        <div className="w-full flex items-center justify-center">
             <div className="w-[350px]">
                 <div className="pt-6 flex flex-col items-center gap-4">
                     {/* {currentDateTime} */}
