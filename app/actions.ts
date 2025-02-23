@@ -133,3 +133,23 @@ export const signOutAction = async () => {
   // return redirect("/sign-in");
   return redirect("/")
 };
+
+export const createEventAction = async (formData: FormData) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("events").insert([
+    {
+      name: formData.get("name") as string,
+      description: formData.get("description") as string,
+      datetime: formData.get("datetime") as string,
+      location: formData.get("location") as string,
+      all_day: formData.get("all_day") as string,
+    },
+  ]);
+
+  if (error) {
+    console.error(error);
+    return encodedRedirect("error", "/protected/create-event", "Event creation failed");
+  }
+
+  return encodedRedirect("success", "/protected/create-event", "Event created");
+}
