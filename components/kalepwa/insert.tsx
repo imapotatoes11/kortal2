@@ -59,13 +59,23 @@ export default function Insert() {
     const [data, setData] = useState<any>({ empty: true, periods: [] });
     const [error, setError] = useState<string | null>(null);
 
+    const [isMobile, setIsMobile] = useState(false);
     const [buffering, setBuffering] = useState(false);
 
     const expandVariants = {
-        expanded: { width: '30rem', height: '63vh' },
+        expanded: { width: '30rem', height: isMobile ? '35rem' : '63vh' },
         collapsed: { width: '25rem', height: '10vh' },
         special: { width: '30rem', height: '25vh' } // for one period
     }
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 640);
+        }
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     useEffect(() => {
         const url = `https://kaleflake.vercel.app/schedule/get/${getFormattedDate(currentDate)}`;
@@ -143,8 +153,8 @@ export default function Insert() {
                     initial="collapsed"
                     animate={data.periods.length == 1 ? "special" : (data.periods.length > 0 ? "expanded" : "collapsed")}
                     transition={{ duration: 0.5, type: "spring", bounce: 0.25 }}
-                    className={`border-2 ${dayBorderClass} border-opacity-50 dark:border-opacity-35 bg-white dark:bg-zinc-950 py-12 px-6 rounded-2xl shadow-xl flex flex-col justify-between items-center gap-2 text-left`}>
-                    <h1 className={`text-2xl font-medium ${data.periods.length > 0 ? "mb-1" : "-translate-y-7"}`}>{formatDateString(getFormattedDate(currentDate))}</h1>
+                    className={`max-w-[90vw] sm:max-w-none border-2 ${dayBorderClass} border-opacity-50 dark:border-opacity-35 bg-white dark:bg-zinc-950 py-12 px-6 rounded-2xl shadow-xl flex flex-col justify-between items-center gap-2 text-left`}>
+                    <h1 className={`text-xl sm:text-2xl font-medium ${data.periods.length > 0 ? "mb-1" : "-translate-y-7"}`}>{formatDateString(getFormattedDate(currentDate))}</h1>
                     {data.periods.length === 0 && <p className={`text-md text-gray-500 dark:text-gray-400 italic ${data.periods.length > 0 ? "" : "-translate-y-8"}`}>~nothing to see here...~</p>}
                     <div className="flex flex-col gap-2 p-0 mx-4 w-full justify-center items-center">
                         <AnimatePresence>    `
