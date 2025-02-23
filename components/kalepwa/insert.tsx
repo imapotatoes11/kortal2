@@ -59,23 +59,23 @@ export default function Insert() {
     const [data, setData] = useState<any>({ empty: true, periods: [] });
     const [error, setError] = useState<string | null>(null);
 
-    const [isMobile, setIsMobile] = useState(false);
+    // const [isMobile, setIsMobile] = useState(false);
     const [buffering, setBuffering] = useState(false);
 
     const expandVariants = {
-        expanded: { width: '30rem', height: isMobile ? '35rem' : '63vh' },
+        expanded: { width: '30rem', height: '36rem' }, // 63vh
         collapsed: { width: '25rem', height: '10vh' },
         special: { width: '30rem', height: '25vh' } // for one period
     }
 
-    useEffect(() => {
-        const handleResize = () => {
-            setIsMobile(window.innerWidth < 640);
-        }
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+    // useEffect(() => {
+    //     const handleResize = () => {
+    //         setIsMobile(window.innerWidth < 640);
+    //     }
+    //     handleResize();
+    //     window.addEventListener('resize', handleResize);
+    //     return () => window.removeEventListener('resize', handleResize);
+    // }, []);
 
     useEffect(() => {
         const url = `https://kaleflake.vercel.app/schedule/get/${getFormattedDate(currentDate)}`;
