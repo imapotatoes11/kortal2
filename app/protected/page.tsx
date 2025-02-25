@@ -1,3 +1,4 @@
+import DevelopmentRedirect from "@/components/kui/development-redirect";
 import FetchDataSteps from "@/components/tutorial/fetch-data-steps";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
@@ -25,7 +26,8 @@ export default async function ProtectedPage() {
         </div>
       </div>
       <div className="flex items-center justify-center">
-        <Button onClick={() => redirect('/protected/test')}>Test</Button>
+        {/* <Button onClick={() => redirect('/protected/test')}>Test</Button> */}
+        <DevelopmentRedirect />
       </div>
       <div className="flex flex-col gap-2 items-start">
         <h2 className="font-bold text-2xl mb-4">Your user details</h2>
