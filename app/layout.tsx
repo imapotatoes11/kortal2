@@ -61,7 +61,8 @@ export default function RootLayout({
               <FloatingWrapper />
 
               <div className="w-full min-h-36">
-                <Footer />
+                /* TODO: footer currently broken */
+                {/* <Footer /> */}
               </div>
 
               {/* <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
