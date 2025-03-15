@@ -42,8 +42,6 @@ export default async function ProtectedPage() {
             </div> */}
             <div className="mb-72">
                 <h2 className="font-bold text-2xl mb-4">Next steps</h2>
-                {/* <FetchDataSteps /> */}
-                {/* {`${JSON.stringify(quotes, null, 2)}`} */}
                 <QuoteCard quotes={quotes || []} />
             </div>
         </div>
