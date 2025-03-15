@@ -61,7 +61,7 @@ export default function RootLayout({
               <FloatingWrapper />
 
               <div className="w-full min-h-36">
-                /* TODO: footer currently broken */
+                {/* TODO: footer currently broken */}
                 {/* <Footer /> */}
               </div>
 

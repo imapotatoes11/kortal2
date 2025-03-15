@@ -296,7 +296,7 @@ const PixelShiftingPage: React.FC = () => {
                             <img
                                 src={processedDataUrl}
                                 alt="Processed Output"
-                                className="max-w-full border"
+                                className="max-w-full border max-h-[75vh]"
                             />
                         </div>
                     )}

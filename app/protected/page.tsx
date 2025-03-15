@@ -28,6 +28,7 @@ export default async function ProtectedPage() {
       <div className="flex items-center justify-center">
         {/* <Button onClick={() => redirect('/protected/test')}>Test</Button> */}
         <DevelopmentRedirect />
+        <DevelopmentRedirect redirect="/protected/experiment" text="experiment" />
       </div>
       <div className="flex flex-col gap-2 items-start">
         <h2 className="font-bold text-2xl mb-4">Your user details</h2>
