@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { ThemeSwitcher } from './theme-switcher';
 import { Button } from './ui/button';
-import { Info, Laptop, Moon, Settings, Sun } from "lucide-react";
+import { Info, Laptop, Moon, Settings, Sun, RefreshCcw } from "lucide-react";
 import { useTheme } from 'next-themes';
 
 import {
@@ -20,13 +20,21 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Code from './kui/code';
 
+const getRandomQuote = (arr: any[]): string => {
+    const element = arr[Math.floor(Math.random() * arr.length)];
+    return typeof element === 'object' && element !== null ? element.quote : element || "";
+}
+
 interface FloatingFooterProps {
     user: any;
+    quotes?: String[];
 }
-const FloatingFooter = ({ user }: FloatingFooterProps) => {
+const FloatingFooter = ({ user, quotes }: FloatingFooterProps) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const { theme, setTheme } = useTheme();
+
+    const [quote, setQuote] = useState<String>(getRandomQuote(quotes || []));
 
     return (
         <motion.div
@@ -95,6 +103,12 @@ const FloatingFooter = ({ user }: FloatingFooterProps) => {
                                             <Input id="username" value="@peduarte" className="col-span-3" />
                                         </div>
                                     </div> */}
+                                    {quotes && quotes.length > 0 && (
+                                        <div className="border-t mt-4 pt-4 flex flex-row justify-between max-h-36 overflow-y-auto">
+                                            <p>{quote}</p>
+                                            <Button variant="ghost" onClick={() => setQuote(getRandomQuote(quotes || []))} className="mt-2"><RefreshCcw width={20} height={20} /></Button>
+                                        </div>
+                                    )}
                                     <div className="flex flex-col justify-start">
                                         <h2 className="text-lg font-bold">User Information</h2>
                                         <p>Status: {user?.role || "Not logged in"}</p>

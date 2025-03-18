@@ -8,6 +8,8 @@ export default async function FloatingWrapper() {
         data: { user },
     } = await supabase.auth.getUser()
 
-    return <FloatingFooter user={user} />
+    const { data: quotes } = await supabase.from("quotes").select("*");
+
+    return <FloatingFooter user={user} quotes={quotes || []} />
 
 }

@@ -60,10 +60,11 @@ export default function RootLayout({
               {/* <FloatingFooter /> */}
               <FloatingWrapper />
 
-              <div className="w-full min-h-36">
+              <div className="w-full min-h-36 hidden">
                 {/* TODO: footer currently broken */}
-                {/* <Footer /> */}
+                <Footer />
               </div>
+              <Footer />
 
               {/* <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
                 <p>

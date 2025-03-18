@@ -25,7 +25,7 @@ export default async function ProtectedPage() {
           user
         </div>
       </div>
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center gap-2">
         {/* <Button onClick={() => redirect('/protected/test')}>Test</Button> */}
         <DevelopmentRedirect />
         <DevelopmentRedirect redirect="/protected/experiment" text="experiment" />

@@ -30,12 +30,12 @@ export default async function ExperimentPage() {
                 <Hero />
                 {/* Pixel Shifting Component */}
                 <div className="mt-8 mb-8">
-                    <h2 className="font-bold text-2xl mb-4">Pixel Shifting Experiment</h2>
+                    <h2 className="font-bold text-2xl mb-4">sorting test</h2>
                     <PixelShiftingPage />
                 </div>
             </div>
             <div className="mb-72">
-                <h2 className="font-bold text-2xl mb-4">Experiment Data</h2>
+                <h2 className="font-bold text-2xl mb-4">qc</h2>
                 <QuoteCard quotes={quotes || []} />
             </div>
         </div>

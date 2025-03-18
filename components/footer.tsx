@@ -11,7 +11,7 @@ export default function Footer() {
     }
 
     return (
-        <footer className="border-t py-6 dark:bg-zinc-900">
+        <footer className="border-t py-6 dark:bg-zinc-900 w-full">
             <div className="container md:px-24 flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
                 <div className="flex flex-col items-center gap-4 px-8 md:px-0">
                     <nav className="flex flex-col items-start justify-start gap-2">
@@ -20,6 +20,9 @@ export default function Footer() {
                         </Link>
                         <Link href="/protected/test" className="text-sm font-medium hover:underline underline-offset-4">
                             Test
+                        </Link>
+                        <Link href="/protected/experiment" className="text-sm font-medium hover:underline underline-offset-4">
+                            Experiments
                         </Link>
                     </nav>
                 </div>
