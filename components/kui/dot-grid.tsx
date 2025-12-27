@@ -41,6 +41,28 @@ export const PATTERNS: Record<string, PatternDefinition> = {
             return intensity * params.waveWidth;
         },
     },
+    spiralPulse: {
+        label: "Spiral Pulse",
+        params: { speed: 1, arms: 3, tightness: 1, waveWidth: 1 },
+        getOpacity: (x, y, t, cx, cy, params) => {
+            const dx = x - cx;
+            const dy = y - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx);
+
+            const arms = Math.max(1, params.arms || 1);
+            const tightness = params.tightness || 1;
+
+            const spiral =
+                Math.sin(angle * arms + dist * 0.02 * tightness - t * params.speed * 2) *
+                0.5 +
+                0.5;
+            const pulse = Math.sin(dist * 0.01 * tightness - t * params.speed) * 0.5 + 0.5;
+
+            const intensity = Math.max(0, spiral * pulse);
+            return intensity * params.waveWidth;
+        },
+    },
     blobNoise: {
         label: "Organic Blobs",
         params: { speed: 0.8, scale: 1, contrast: 1 },
