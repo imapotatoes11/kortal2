@@ -12,7 +12,7 @@ export default function ProtectedLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <main>
       {/*<LoggedOutDotGridBackground />*/}
       <nav className="w-full backdrop-blur-2xl z-90 fixed top-0 flex justify-center border-b border-b-foreground/10 h-16">
         <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
@@ -26,12 +26,13 @@ export default function ProtectedLayout({
         </div>
       </nav>
 
-      <div className="flex flex-col h-screen justify-center gap-20 max-w-5xl p-5 pt-20">
+      {/*<div className="flex flex-col h-screen justify-center items-center gap-20 max-w-5xl p-5 pt-20">
         {children}
-      </div>
+      </div>*/}
+      <div className="min-h-screen pt-20 sm:mx-12">{children}</div>
 
       <FloatingWrapper />
       <Footer />
-    </>
+    </main>
   );
 }
