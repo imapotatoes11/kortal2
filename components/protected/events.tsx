@@ -25,6 +25,8 @@ interface EventCardProps {
 export function EventCard({ event }: EventCardProps) {
   const [open, setOpen] = useState(false);
   const [allDay, setAllDay] = useState(event.all_day);
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const formatDateTime = (datetime: string, allDay: boolean) => {
     if (allDay) return "All Day";
@@ -64,220 +66,256 @@ export function EventCard({ event }: EventCardProps) {
   const timeValue = getTimeValue(event.datetime);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button
-          className="w-full text-left p-4 rounded-lg shadow-lg
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <button
+            className="w-full text-left p-4 rounded-lg shadow-lg
                      bg-white dark:bg-black hover:bg-gray-50 dark:hover:bg-gray-900
                      transition-colors duration-200 group"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <h3 className="font-medium text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                {event.name}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {formatDateTime(event.datetime, event.all_day)}
-              </p>
-            </div>
-            <div className="ml-4 flex items-center text-gray-400 dark:text-gray-600">
-              {/*<CalendarIcon className="h-4 w-4" />*/}
-              {event.type}
-            </div>
-          </div>
-        </button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold">
-            {event.name}
-          </DialogTitle>
-          <DialogDescription className="text-base text-gray-600 dark:text-gray-400">
-            {event.type}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4 pt-4">
-          {/* Date and Time */}
-          <div className="flex items-start gap-3">
-            <CalendarIcon className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
-            <div>
-              <p className="font-medium text-gray-900 dark:text-gray-100">
-                {formatFullDate(event.datetime)}
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                {formatDateTime(event.datetime, event.all_day)}
-              </p>
-            </div>
-          </div>
-
-          {/* Location */}
-          {event.location && (
-            <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-gray-900 dark:text-gray-100">
-                  {event.location}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Description */}
-          {event.description && (
-            <div className="flex items-start gap-3">
-              <Info className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
-              <div>
-                <p className="text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
-                  {event.description}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="border-t border-gray-200 dark:border-gray-800 pt-4">
-          <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Edit event
-          </h4>
-          <form
-            action={updateEventAction}
-            method="post"
-            className="mt-3 flex flex-col gap-3"
           >
-            <input type="hidden" name="eventId" value={event.id} />
-            <div>
-              <label
-                htmlFor={`event-name-${event.id}`}
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Name
-              </label>
-              <input
-                id={`event-name-${event.id}`}
-                name="eventName"
-                type="text"
-                defaultValue={event.name}
-                required
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-              />
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <h3 className="font-medium text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  {event.name}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  {formatDateTime(event.datetime, event.all_day)}
+                </p>
+              </div>
+              <div className="ml-4 flex items-center text-gray-400 dark:text-gray-600">
+                {/*<CalendarIcon className="h-4 w-4" />*/}
+                {event.type}
+              </div>
             </div>
-            <div>
-              <label
-                htmlFor={`event-type-${event.id}`}
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Type
-              </label>
-              <input
-                id={`event-type-${event.id}`}
-                name="eventType"
-                type="text"
-                defaultValue={event.type}
-                required
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`event-date-${event.id}`}
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                Date
-              </label>
-              <input
-                id={`event-date-${event.id}`}
-                name="eventDate"
-                type="date"
-                defaultValue={dateValue}
-                required
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-              />
-            </div>
-            {!allDay && (
+          </button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              {event.name}
+            </DialogTitle>
+            <DialogDescription className="text-base text-gray-600 dark:text-gray-400">
+              {event.type}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            {/* Date and Time */}
+            <div className="flex items-start gap-3">
+              <CalendarIcon className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
               <div>
-                <label
-                  htmlFor={`event-time-${event.id}`}
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Time
-                </label>
-                <input
-                  id={`event-time-${event.id}`}
-                  name="eventTime"
-                  type="time"
-                  defaultValue={timeValue}
-                  required
-                  className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-                />
+                <p className="font-medium text-gray-900 dark:text-gray-100">
+                  {formatFullDate(event.datetime)}
+                </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {formatDateTime(event.datetime, event.all_day)}
+                </p>
+              </div>
+            </div>
+
+            {/* Location */}
+            {event.location && (
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
+                <div>
+                  <p className="text-gray-900 dark:text-gray-100">
+                    {event.location}
+                  </p>
+                </div>
               </div>
             )}
-            <div>
-              <label className="inline-flex items-center text-sm text-gray-700 dark:text-gray-300">
-                <input
-                  type="checkbox"
-                  name="eventAllDay"
-                  className="mr-2"
-                  defaultChecked={allDay}
-                  onChange={(event) => setAllDay(event.target.checked)}
-                />
-                All Day
-              </label>
-            </div>
-            <div>
-              <label
-                htmlFor={`event-location-${event.id}`}
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+
+            {/* Description */}
+            {event.description && (
+              <div className="flex items-start gap-3">
+                <Info className="h-5 w-5 text-gray-500 dark:text-gray-400 mt-0.5" />
+                <div>
+                  <p className="text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
+                    {event.description}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="">
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-semibold">
+                    Edit {event.name}
+                  </DialogTitle>
+                </DialogHeader>
+                <form
+                  action={updateEventAction}
+                  method="post"
+                  className="mt-3 flex flex-col gap-3"
+                >
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <div>
+                    <label
+                      htmlFor={`event-name-${event.id}`}
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id={`event-name-${event.id}`}
+                      name="eventName"
+                      type="text"
+                      defaultValue={event.name}
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`event-type-${event.id}`}
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Type
+                    </label>
+                    <input
+                      id={`event-type-${event.id}`}
+                      name="eventType"
+                      type="text"
+                      defaultValue={event.type}
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`event-date-${event.id}`}
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Date
+                    </label>
+                    <input
+                      id={`event-date-${event.id}`}
+                      name="eventDate"
+                      type="date"
+                      defaultValue={dateValue}
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                    />
+                  </div>
+                  {!allDay && (
+                    <div>
+                      <label
+                        htmlFor={`event-time-${event.id}`}
+                        className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      >
+                        Time
+                      </label>
+                      <input
+                        id={`event-time-${event.id}`}
+                        name="eventTime"
+                        type="time"
+                        defaultValue={timeValue}
+                        required
+                        className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label className="inline-flex items-center text-sm text-gray-700 dark:text-gray-300">
+                      <input
+                        type="checkbox"
+                        name="eventAllDay"
+                        className="mr-2"
+                        defaultChecked={allDay}
+                        onChange={(e) => setAllDay(e.target.checked)}
+                      />
+                      All Day
+                    </label>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`event-location-${event.id}`}
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Location
+                    </label>
+                    <input
+                      id={`event-location-${event.id}`}
+                      name="eventLocation"
+                      type="text"
+                      defaultValue={event.location ?? ""}
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`event-description-${event.id}`}
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Description
+                    </label>
+                    <textarea
+                      id={`event-description-${event.id}`}
+                      name="eventDescription"
+                      rows={3}
+                      defaultValue={event.description ?? ""}
+                      required
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                    ></textarea>
+                  </div>
+                  <div className="flex justify-end">
+                    <Button type="submit" variant="outline">
+                      Save changes
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <div className="mt-3 flex flex-row justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditOpen(true)}
+                className=""
               >
-                Location
-              </label>
-              <input
-                id={`event-location-${event.id}`}
-                name="eventLocation"
-                type="text"
-                defaultValue={event.location ?? ""}
-                required
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`event-description-${event.id}`}
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                Edit event
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => setConfirmOpen(true)}
               >
-                Description
-              </label>
-              <textarea
-                id={`event-description-${event.id}`}
-                name="eventDescription"
-                rows={3}
-                defaultValue={event.description ?? ""}
-                required
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
-              ></textarea>
-            </div>
-            <div className="flex justify-end">
-              <Button type="submit" variant="outline">
-                Save changes
+                Delete event
               </Button>
             </div>
-          </form>
-          <form
-            action={deleteEventAction}
-            method="post"
-            className="mt-3 flex justify-end"
-            onSubmit={(event) => {
-              if (!window.confirm("Delete this event? This cannot be undone.")) {
-                event.preventDefault();
-              }
-            }}
-          >
-            <input type="hidden" name="eventId" value={event.id} />
-            <Button type="submit" variant="destructive">
-              Delete event
-            </Button>
-          </form>
-        </div>
-      </DialogContent>
-    </Dialog>
+            <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+              <DialogContent className="sm:max-w-[400px]">
+                <DialogHeader>
+                  <DialogTitle>Confirm Delete</DialogTitle>
+                  <DialogDescription>
+                    Delete this event? This cannot be undone.
+                  </DialogDescription>
+                </DialogHeader>
+                <form action={deleteEventAction} method="post">
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <div className="flex justify-end gap-2 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setConfirmOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" variant="destructive">
+                      Delete
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
