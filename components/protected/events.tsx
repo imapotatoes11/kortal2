@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { deleteEventAction, updateEventAction } from "@/app/actions";
 import {
   Event,
   getUpcomingEventsToday,
@@ -14,7 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { CalendarIcon, Clock, MapPin, Info } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CalendarIcon, MapPin, Info } from "lucide-react";
 
 interface EventCardProps {
   event: Event;
@@ -22,6 +24,7 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const [open, setOpen] = useState(false);
+  const [allDay, setAllDay] = useState(event.all_day);
 
   const formatDateTime = (datetime: string, allDay: boolean) => {
     if (allDay) return "All Day";
@@ -42,6 +45,23 @@ export function EventCard({ event }: EventCardProps) {
       day: "numeric",
     });
   };
+
+  const getDateValue = (datetime: string) => {
+    if (!datetime) return "";
+    const splitter = datetime.includes("T") ? "T" : " ";
+    return datetime.split(splitter)[0];
+  };
+
+  const getTimeValue = (datetime: string) => {
+    if (!datetime) return "";
+    const splitter = datetime.includes("T") ? "T" : " ";
+    const timePart = datetime.split(splitter)[1];
+    if (!timePart) return "";
+    return timePart.slice(0, 5);
+  };
+
+  const dateValue = getDateValue(event.datetime);
+  const timeValue = getTimeValue(event.datetime);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -67,7 +87,7 @@ export function EventCard({ event }: EventCardProps) {
           </div>
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">
             {event.name}
@@ -113,6 +133,148 @@ export function EventCard({ event }: EventCardProps) {
               </div>
             </div>
           )}
+        </div>
+        <div className="border-t border-gray-200 dark:border-gray-800 pt-4">
+          <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            Edit event
+          </h4>
+          <form
+            action={updateEventAction}
+            method="post"
+            className="mt-3 flex flex-col gap-3"
+          >
+            <input type="hidden" name="eventId" value={event.id} />
+            <div>
+              <label
+                htmlFor={`event-name-${event.id}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Name
+              </label>
+              <input
+                id={`event-name-${event.id}`}
+                name="eventName"
+                type="text"
+                defaultValue={event.name}
+                required
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`event-type-${event.id}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Type
+              </label>
+              <input
+                id={`event-type-${event.id}`}
+                name="eventType"
+                type="text"
+                defaultValue={event.type}
+                required
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`event-date-${event.id}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Date
+              </label>
+              <input
+                id={`event-date-${event.id}`}
+                name="eventDate"
+                type="date"
+                defaultValue={dateValue}
+                required
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+              />
+            </div>
+            {!allDay && (
+              <div>
+                <label
+                  htmlFor={`event-time-${event.id}`}
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  Time
+                </label>
+                <input
+                  id={`event-time-${event.id}`}
+                  name="eventTime"
+                  type="time"
+                  defaultValue={timeValue}
+                  required
+                  className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+                />
+              </div>
+            )}
+            <div>
+              <label className="inline-flex items-center text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  name="eventAllDay"
+                  className="mr-2"
+                  defaultChecked={allDay}
+                  onChange={(event) => setAllDay(event.target.checked)}
+                />
+                All Day
+              </label>
+            </div>
+            <div>
+              <label
+                htmlFor={`event-location-${event.id}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Location
+              </label>
+              <input
+                id={`event-location-${event.id}`}
+                name="eventLocation"
+                type="text"
+                defaultValue={event.location ?? ""}
+                required
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`event-description-${event.id}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Description
+              </label>
+              <textarea
+                id={`event-description-${event.id}`}
+                name="eventDescription"
+                rows={3}
+                defaultValue={event.description ?? ""}
+                required
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm dark:border-gray-700 dark:bg-black dark:text-gray-100"
+              ></textarea>
+            </div>
+            <div className="flex justify-end">
+              <Button type="submit" variant="outline">
+                Save changes
+              </Button>
+            </div>
+          </form>
+          <form
+            action={deleteEventAction}
+            method="post"
+            className="mt-3 flex justify-end"
+            onSubmit={(event) => {
+              if (!window.confirm("Delete this event? This cannot be undone.")) {
+                event.preventDefault();
+              }
+            }}
+          >
+            <input type="hidden" name="eventId" value={event.id} />
+            <Button type="submit" variant="destructive">
+              Delete event
+            </Button>
+          </form>
         </div>
       </DialogContent>
     </Dialog>

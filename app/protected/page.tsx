@@ -1,6 +1,7 @@
 import DevelopmentRedirect from "@/components/kui/development-redirect";
 import FetchDataSteps from "@/components/tutorial/fetch-data-steps";
 import { Button } from "@/components/ui/button";
+import { FormMessage, Message } from "@/components/form-message";
 import { createClient } from "@/utils/supabase/server";
 import { InfoIcon } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -13,8 +14,15 @@ import {
   UpcomingEventsToday,
 } from "@/components/protected/events";
 
-export default async function ProtectedPage() {
+export default async function ProtectedPage(props: {
+  searchParams: Promise<Message>;
+}) {
   const supabase = await createClient();
+  const searchParams = await props.searchParams;
+  const hasMessage =
+    "success" in searchParams ||
+    "error" in searchParams ||
+    "message" in searchParams;
 
   const {
     data: { user },
@@ -26,6 +34,11 @@ export default async function ProtectedPage() {
 
   return (
     <div className="flex-1 w-full flex flex-col gap-12">
+      {hasMessage && (
+        <div className="w-full flex justify-center">
+          <FormMessage message={searchParams} />
+        </div>
+      )}
       {/*<div className="w-full">
         <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
           <InfoIcon size="16" strokeWidth={2} />
