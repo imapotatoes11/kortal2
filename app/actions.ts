@@ -131,25 +131,47 @@ export const signOutAction = async () => {
   const supabase = await createClient();
   await supabase.auth.signOut();
   // return redirect("/sign-in");
-  return redirect("/")
+  return redirect("/");
 };
 
 export const createEventAction = async (formData: FormData) => {
   const supabase = await createClient();
+
+  // Get form data
+  const name = formData.get("eventName") as string;
+  const type = formData.get("eventType") as string;
+  const date = formData.get("eventDate") as string;
+  const time = formData.get("eventTime") as string;
+  const allDay = formData.get("eventAllDay") === "on";
+  const location = formData.get("eventLocation") as string;
+  const description = formData.get("eventDescription") as string;
+
+  // Generate date-mmddyy format from the date input
+  const dateObj = new Date(date);
+  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const day = String(dateObj.getDate()).padStart(2, "0");
+  const year = String(dateObj.getFullYear()).slice(-2);
+  const dateMmddyy = `${month}-${day}-${year}`;
+
+  // Combine date and time for datetime field
+  const datetime = allDay ? date : `${date}T${time}`;
+
   const { data, error } = await supabase.from("events").insert([
     {
-      name: formData.get("name") as string,
-      description: formData.get("description") as string,
-      datetime: formData.get("datetime") as string,
-      location: formData.get("location") as string,
-      all_day: formData.get("all_day") as string,
+      name: name,
+      type: type,
+      description: description,
+      datetime: datetime,
+      location: location,
+      all_day: allDay,
+      "date-mmddyy": dateMmddyy,
     },
   ]);
 
   if (error) {
     console.error(error);
-    return encodedRedirect("error", "/protected/create-event", "Event creation failed");
+    return encodedRedirect("error", "/protected", "Event creation failed");
   }
 
-  return encodedRedirect("success", "/protected/create-event", "Event created");
-}
+  return encodedRedirect("success", "/protected", "Event created");
+};

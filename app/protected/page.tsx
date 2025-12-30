@@ -8,6 +8,10 @@ import Hero from "@/components/protected/hero";
 import Insert from "@/components/kalepwa/insert";
 import CurrentPeriod from "@/components/kalepwa/current-period";
 import NextPeriod from "@/components/kalepwa/next-period";
+import {
+  UpcomingEventsThisWeek,
+  UpcomingEventsToday,
+} from "@/components/protected/events";
 
 export default async function ProtectedPage() {
   const supabase = await createClient();
@@ -38,8 +42,12 @@ export default async function ProtectedPage() {
           <div className="flex flex-col gap-8 pt-6">
             <CurrentPeriod />
             <NextPeriod />
+            <UpcomingEventsToday />
           </div>
         </div>
+      </div>
+      <div className="sm:min-w-[40vw] mx-auto">
+        <UpcomingEventsThisWeek />
       </div>
       <div className="flex items-center justify-center gap-2">
         {/* <Button onClick={() => redirect('/protected/test')}>Test</Button> */}
@@ -49,16 +57,6 @@ export default async function ProtectedPage() {
           text="experiment"
         />
       </div>
-      <div className="flex flex-col gap-2 items-start">
-        <h2 className="font-bold text-2xl mb-4">Your user details</h2>
-        <pre className="text-xs font-mono p-3 rounded border max-h-32 overflow-auto">
-          {JSON.stringify(user, null, 2)}
-        </pre>
-      </div>
-      {/*<div>
-        <h2 className="font-bold text-2xl mb-4">Next steps</h2>
-        <FetchDataSteps />
-      </div>*/}
     </div>
   );
 }

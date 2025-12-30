@@ -16,6 +16,12 @@ const getShortName = (name: string) => {
       return "G12 Calc";
     case "Computer and Information Science":
       return "G12 CS";
+    case "Financial Securities":
+      return "G12 Securities";
+    case "spare":
+      return "Spare";
+    case "Advanced Learning Strategies":
+      return "GLE";
     default:
       return name.length > 9 ? name.substring(0, 9) + "..." : name;
   }
@@ -211,7 +217,7 @@ export default function Shed({
                 <RenderText>{`P${period} RM ${room}`}</RenderText>
               </p>
             </div>
-            <div>
+            <div className="text-right">
               <p className="font-bold font-mono text-lg">
                 <RenderText>{`${course}`.toUpperCase()}</RenderText>
               </p>

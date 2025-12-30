@@ -99,6 +99,23 @@ function schedulesMatch(a: ScheduleResponse, b: ScheduleResponse): boolean {
   });
 }
 
+function getFormattedSeconds(seconds: number): string {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+
+  // return `${hrs}hr${hrs > 1 ? "s" : ""} ${mins}m ${secs}s`;
+  let parts: string[] = [];
+  if (hrs > 0) {
+    parts.push(`${hrs}hr${hrs > 1 ? "s" : ""}`);
+  }
+  if (mins > 0 || hrs > 0) {
+    parts.push(`${mins}m`);
+  }
+  parts.push(`${secs}s`);
+  return parts.join(" ");
+}
+
 export default function NextPeriod() {
   const currentDate = new Date();
   const [error, setError] = useState<string | null>(null);
@@ -199,7 +216,9 @@ export default function NextPeriod() {
   if (nextPeriod && secondsUntilNextPeriod != null) {
     return (
       <div className="flex flex-col justify-start gap-2 p-4 sm:min-w-[24rem] bg-white dark:bg-black shadow-lg rounded-xl">
-        <span>Next period in {secondsUntilNextPeriod}s:</span>
+        <span>
+          Next period in {getFormattedSeconds(secondsUntilNextPeriod)}:
+        </span>
         <Shed
           period={nextPeriod.period}
           course={nextPeriod.course}
