@@ -14,7 +14,7 @@ export default function ProtectedLayout({
   return (
     <main>
       {/*<LoggedOutDotGridBackground />*/}
-      <nav className="w-full backdrop-blur-2xl z-90 fixed top-0 flex justify-center border-b border-b-foreground/10 h-16">
+      <nav className="w-full backdrop-blur-2xl z-50 fixed top-0 flex justify-center border-b border-b-foreground/10 h-16">
         <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
           <div className="flex gap-5 items-center font-semibold text-2xl">
             <Link href={"/"}>
