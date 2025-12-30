@@ -1,18 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getNextEvent } from "@/lib/trutils";
+import { getNextEvent, Event } from "@/lib/trutils";
 import { AnimatePresence, motion } from "framer-motion";
 import React from "react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { EventDetailsModal } from "./event-details-modal";
 
 const AnimatedCountdown = ({
   hours,
@@ -285,31 +279,28 @@ const formatEventDateTime = (datetime: string) => {
   return date.toLocaleString();
 };
 
-const parseEvent = (event: any) => {
+const parseEvent = (event: Event | null) => {
+  const [open, setOpen] = useState(false);
+
+  if (!event) return null;
+
   return (
-    <div>
-      <Dialog>
-        <DialogTrigger>
-          <motion.div
-            className="cursor-pointer px-1 py-0 border-gray-200 dark:border-gray-800 border-[1px] rounded-md hover:bg-gray-100 dark:hover:bg-gray-900"
-            whileHover={{ scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20 }}
-          >
-            {event?.name}
-          </motion.div>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{event?.name}</DialogTitle>
-            <DialogDescription className="flex flex-col gap-2 justify-start align-left">
-              <p className="text-lg text-black dark:text-white">
-                {formatEventDateTime(event?.datetime)}
-              </p>
-              {event?.description}
-            </DialogDescription>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <Dialog>
+      <DialogTrigger onClick={() => setOpen(true)}>
+        <motion.div
+          className="cursor-pointer px-1 py-0 border-gray-200 dark:border-gray-800 border-[1px] rounded-md hover:bg-gray-100 dark:hover:bg-gray-900"
+          whileHover={{ scale: 1.1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+        >
+          {event.name}
+        </motion.div>
+      </DialogTrigger>
+      <EventDetailsModal
+        event={event}
+        open={open}
+        onOpenChange={setOpen}
+        showActions={true}
+      />
+    </Dialog>
   );
 };

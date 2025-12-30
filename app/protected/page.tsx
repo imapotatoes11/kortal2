@@ -13,6 +13,7 @@ import {
   UpcomingEventsThisWeek,
   UpcomingEventsToday,
 } from "@/components/protected/events";
+import MessageHandler from "./message-handler";
 
 export default async function ProtectedPage(props: {
   searchParams: Promise<Message>;
@@ -36,11 +37,7 @@ export default async function ProtectedPage(props: {
 
   return (
     <div className="flex-1 w-full flex flex-col gap-12">
-      {hasMessage && (
-        <div className="w-full flex justify-center">
-          <FormMessage message={searchParams} />
-        </div>
-      )}
+      {hasMessage && <MessageHandler message={searchParams} />}
       {/*<div className="w-full">
         <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
           <InfoIcon size="16" strokeWidth={2} />

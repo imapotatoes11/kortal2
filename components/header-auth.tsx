@@ -4,7 +4,16 @@ import Link from "next/link";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { createClient } from "@/utils/supabase/server";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import EventForm from "./create-event-form";
 
 export default async function AuthButton() {
@@ -64,24 +73,22 @@ export default async function AuthButton() {
         if (hour < 12) return "Good Morning";
         if (hour < 17) return "Good Afternoon";
         return "Good Evening";
-      })()},
-      {" "}{profile?.display_name}!
+      })()}
+      , {profile?.display_name}!
       <div className="flex items-center gap-2">
         {/* <Button variant="default">
           New Event
         </Button> */}
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="default">
-              New Event
-            </Button>
+            <Button variant="default">New Event</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New Event</DialogTitle>
               <DialogDescription className="flex flex-col gap-2 justify-start align-left text-lg-text-black dark:text-white">
                 <p className="text-sm">
-                  Fill out the form below to create a new event. Event categories are coming soon...
+                  Fill out the form below to create a new event.
                 </p>
                 <EventForm />
                 {/* <form>
