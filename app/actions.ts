@@ -146,12 +146,16 @@ export const createEventAction = async (formData: FormData) => {
   const location = formData.get("eventLocation") as string;
   const description = formData.get("eventDescription") as string;
 
-  // Generate date-mmddyy format from the date input
-  const dateObj = new Date(date);
-  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const day = String(dateObj.getDate()).padStart(2, "0");
-  const year = String(dateObj.getFullYear()).slice(-2);
-  const dateMmddyy = `${month}-${day}-${year}`;
+  // // Generate date-mmddyy format from the date input
+  // const dateObj = new Date(date);
+  // const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  // const day = String(dateObj.getDate()).padStart(2, "0");
+  // const year = String(dateObj.getFullYear()).slice(-2);
+  // const dateMmddyy = `${month}-${day}-${year}`;
+  // Generate date-mmddyy format from the date input (YYYY-MM-DD)
+  // Parse directly from string to avoid timezone issues
+  const [year, month, day] = date.split("-");
+  const dateMmddyy = `${month}-${day}-${year.slice(-2)}`;
 
   // Combine date and time for datetime field
   const datetime = allDay ? date : `${date}T${time}`;
@@ -192,11 +196,14 @@ export const updateEventAction = async (formData: FormData) => {
     return encodedRedirect("error", "/protected", "Event update failed");
   }
 
-  const dateObj = new Date(date);
-  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const day = String(dateObj.getDate()).padStart(2, "0");
-  const year = String(dateObj.getFullYear()).slice(-2);
-  const dateMmddyy = `${month}-${day}-${year}`;
+  // const dateObj = new Date(date);
+  // const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+  // const day = String(dateObj.getDate()).padStart(2, "0");
+  // const year = String(dateObj.getFullYear()).slice(-2);
+  // const dateMmddyy = `${month}-${day}-${year}`;
+  // Parse directly from string to avoid timezone issues
+  const [year, month, day] = date.split("-");
+  const dateMmddyy = `${month}-${day}-${year.slice(-2)}`;
 
   const datetime = allDay ? date : `${date}T${time}`;
 
@@ -218,7 +225,7 @@ export const updateEventAction = async (formData: FormData) => {
     return encodedRedirect("error", "/protected", "Event update failed");
   }
 
-  return encodedRedirect("success", "/protected", "Event updated");
+  return encodedRedirect("updated", "/protected", "Event updated");
 };
 
 export const deleteEventAction = async (formData: FormData) => {
@@ -236,5 +243,5 @@ export const deleteEventAction = async (formData: FormData) => {
     return encodedRedirect("error", "/protected", "Event deletion failed");
   }
 
-  return encodedRedirect("success", "/protected", "Event deleted");
+  return encodedRedirect("deleted", "/protected", "Event deleted");
 };

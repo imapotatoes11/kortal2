@@ -22,7 +22,9 @@ export default async function ProtectedPage(props: {
   const hasMessage =
     "success" in searchParams ||
     "error" in searchParams ||
-    "message" in searchParams;
+    "message" in searchParams ||
+    "deleted" in searchParams ||
+    "updated" in searchParams;
 
   const {
     data: { user },

@@ -30,7 +30,11 @@ export function EventCard({ event }: EventCardProps) {
 
   const formatDateTime = (datetime: string, allDay: boolean) => {
     if (allDay) return "All Day";
-    const date = new Date(datetime);
+    // Parse as local time by splitting the string and constructing Date manually
+    const [datePart, timePart] = datetime.split("T");
+    const [year, month, day] = datePart.split("-").map(Number);
+    const [hour, minute] = timePart.split(":").map(Number);
+    const date = new Date(year, month - 1, day, hour, minute);
     return date.toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
@@ -39,7 +43,10 @@ export function EventCard({ event }: EventCardProps) {
   };
 
   const formatFullDate = (datetime: string) => {
-    const date = new Date(datetime);
+    // Parse as local time by splitting the string
+    const datePart = datetime.split("T")[0] || datetime.split(" ")[0];
+    const [year, month, day] = datePart.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
     return date.toLocaleDateString("en-US", {
       weekday: "long",
       year: "numeric",
@@ -62,6 +69,18 @@ export function EventCard({ event }: EventCardProps) {
     return timePart.slice(0, 5);
   };
 
+  // Return a short formatted date, e.g., "Dec 31"
+  const formatShortDate = (datetime: string) => {
+    if (!datetime) return "";
+    const datePart = datetime.split("T")[0] || datetime.split(" ")[0];
+    const [year, month, day] = datePart.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  };
+
   const dateValue = getDateValue(event.datetime);
   const timeValue = getTimeValue(event.datetime);
 
@@ -80,6 +99,7 @@ export function EventCard({ event }: EventCardProps) {
                   {event.name}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  {formatShortDate(event.datetime)}{" "}
                   {formatDateTime(event.datetime, event.all_day)}
                 </p>
               </div>
