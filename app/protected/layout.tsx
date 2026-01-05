@@ -1,10 +1,9 @@
-import LoggedOutDotGridBackground from "@/components/kui/logged-out-dot-grid-background";
 import { EnvVarWarning } from "@/components/env-var-warning";
+import FloatingWrapper from "@/components/floating-wrapper";
+import Footer from "@/components/footer";
 import HeaderAuth from "@/components/header-auth";
 import { hasEnvVars } from "@/utils/supabase/check-env-vars";
 import Link from "next/link";
-import FloatingWrapper from "@/components/floating-wrapper";
-import Footer from "@/components/footer";
 
 export default function ProtectedLayout({
   children,
@@ -18,8 +17,8 @@ export default function ProtectedLayout({
         <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
           <div className="flex gap-5 items-center font-semibold text-2xl">
             <Link href={"/"}>
-              <span className="font-light">d</span>
-              <span className="font-bold">e</span>
+              <span className="font-light">k</span>
+              <span className="font-bold">²</span>
             </Link>
           </div>
           {!hasEnvVars ? <EnvVarWarning /> : <HeaderAuth />}

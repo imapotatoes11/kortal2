@@ -14,6 +14,7 @@ import {
   UpcomingEventsToday,
 } from "@/components/protected/events";
 import MessageHandler from "./message-handler";
+import { TodoCard } from "@/components/protected/todo";
 
 export default async function ProtectedPage(props: {
   searchParams: Promise<Message>;
@@ -50,12 +51,16 @@ export default async function ProtectedPage(props: {
           <Hero />
         </div>
         <div className="flex flex-row flex-wrap gap-4 sm:gap-16 justify-center items-start">
-          <Insert />
+          {/*<Insert />*/}
+          <TodoCard />
           <div className="flex flex-col gap-8 pt-6">
             <CurrentPeriod />
             <NextPeriod />
             <UpcomingEventsToday />
           </div>
+        </div>
+        <div className="flex items-center">
+          <Insert />
         </div>
       </div>
       <div className="sm:min-w-[40vw] mx-auto">
