@@ -17,7 +17,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CogIcon, EllipsisIcon, PlusCircleIcon } from "lucide-react";
+import {
+  CogIcon,
+  EllipsisIcon,
+  PlusCircleIcon,
+  SquarePenIcon,
+} from "lucide-react";
 
 type Priority = 1 | 2 | 3;
 
@@ -101,7 +106,7 @@ function TodoRow({
     <div
       className="w-full text-left p-4 rounded-lg shadow-lg
                  bg-white dark:bg-black hover:bg-gray-50 dark:hover:bg-gray-900
-                 transition-colors duration-200 group"
+                 transition-colors duration-200"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 flex-1">
@@ -115,34 +120,50 @@ function TodoRow({
           />
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-3">
-              <h3
-                className={[
-                  "font-medium",
-                  "text-gray-900 dark:text-gray-100",
-                  "group-hover:text-blue-600 dark:group-hover:text-blue-400",
-                  completed ? "line-through opacity-70" : "",
-                ].join(" ")}
-              >
-                {todo.title}
-              </h3>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <div
+            <div className="flex flex-col gap-1">
+              <div className="flex items-start justify-between gap-3">
+                <h3
                   className={[
-                    "text-sm font-medium",
-                    priorityClassName(pr),
-                    "select-none",
+                    "font-medium",
+                    "text-gray-900 dark:text-gray-100",
+                    completed ? "line-through opacity-70" : "",
                   ].join(" ")}
-                  title={`Priority ${pr} (${formatPriorityText(pr)})`}
                 >
-                  {pr}
+                  {todo.title}
+                </h3>
+
+                <div className="flex items-center gap-2 p-0 m-0 shrink-0 whitespace-nowrap">
+                  <div
+                    className={[
+                      "text-sm font-medium",
+                      priorityClassName(pr),
+                      "select-none",
+                      "leading-none",
+                    ].join(" ")}
+                    title={`Priority ${pr} (${formatPriorityText(pr)})`}
+                  >
+                    {pr}
+                  </div>
+
+                  {/*<Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onStartEdit(todo)}
+                    aria-label="Edit todo"
+                    title="Edit"
+                  >
+                    <EllipsisIcon size={24} />
+                  </Button>*/}
+                  <button
+                    className="hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-md"
+                    onClick={() => onStartEdit(todo)}
+                  >
+                    <SquarePenIcon size={16} />
+                  </button>
                 </div>
               </div>
-            </div>
 
-            {(todo.description || todo.due) && (
-              <div className="mt-1 flex items-center justify-between gap-3">
+              <div className="flex items-start justify-between gap-3">
                 <p
                   className={[
                     "text-sm",
@@ -155,28 +176,18 @@ function TodoRow({
                   {todo.description}
                 </p>
 
-                {todo.due && (
-                  <p
-                    className={[
-                      "text-sm shrink-0",
-                      "text-gray-500 dark:text-gray-400",
-                    ].join(" ")}
-                    title={todo.due ? String(todo.due) : ""}
-                  >
-                    {formatShortDue(new Date(todo.due))}
-                  </p>
-                )}
+                <p
+                  className={[
+                    "text-sm",
+                    "text-gray-500 dark:text-gray-400",
+                    "shrink-0",
+                    "whitespace-nowrap",
+                  ].join(" ")}
+                  title={todo.due ? String(todo.due) : ""}
+                >
+                  {todo.due ? formatShortDue(new Date(todo.due)) : ""}
+                </p>
               </div>
-            )}
-
-            <div className="mt-3 flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onStartEdit(todo)}
-              >
-                Edit
-              </Button>
             </div>
           </div>
         </div>
@@ -552,7 +563,12 @@ export function TodoCard() {
               </Button>
             </DialogTrigger>
 
-            <DialogContent>
+            <DialogContent
+              className={[
+                "w-[95vw] max-w-3xl overflow-hidden",
+                editing ? "max-h-[95vh]" : "max-h-[85vh]",
+              ].join(" ")}
+            >
               <DialogHeader>
                 <DialogTitle>Manage Todos</DialogTitle>
                 <DialogDescription>
@@ -615,7 +631,12 @@ export function TodoCard() {
                     </div>
                   </div>
 
-                  <div className="max-h-[50vh] overflow-auto pr-1 space-y-2">
+                  <div
+                    className={[
+                      "overflow-y-auto overflow-x-hidden pr-1 space-y-2",
+                      editing ? "max-h-[28vh]" : "max-h-[55vh]",
+                    ].join(" ")}
+                  >
                     {(todos || []).length === 0 ? (
                       <p className="text-sm text-gray-500 dark:text-gray-400">
                         No todos yet.
