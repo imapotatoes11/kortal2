@@ -7,6 +7,7 @@ import {
   clampPriority,
   formatPriorityText,
   formatShortDue,
+  isOverdue,
   priorityClassName,
 } from "@/components/protected/todo/utils";
 
@@ -21,6 +22,7 @@ function TodoRow({
 }) {
   const pr = clampPriority(Number(todo.priority ?? 2));
   const completed = Boolean(todo.completed);
+  const overdue = isOverdue(todo.due ? new Date(todo.due) : null);
 
   return (
     <div
@@ -90,7 +92,9 @@ function TodoRow({
                 <p
                   className={[
                     "text-sm",
-                    "text-gray-500 dark:text-gray-400",
+                    overdue
+                      ? "text-red-600 dark:text-red-400"
+                      : "text-gray-500 dark:text-gray-400",
                     "shrink-0",
                     "whitespace-nowrap",
                   ].join(" ")}

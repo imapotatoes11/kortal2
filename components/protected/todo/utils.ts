@@ -54,6 +54,15 @@ function formatShortDue(due: Date | null): string {
   return due.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function isOverdue(due: Date | null): boolean {
+  if (!due) return false;
+  const dueDate = new Date(due);
+  const today = new Date();
+  dueDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  return dueDate < today;
+}
+
 function normalizeTodoForEditing(todo: Todo): TodoEditDraft {
   return {
     id: todo.id,
@@ -73,5 +82,6 @@ export {
   toDateInputValue,
   parseDateFromInput,
   formatShortDue,
+  isOverdue,
   normalizeTodoForEditing,
 };
