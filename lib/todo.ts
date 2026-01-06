@@ -1,8 +1,6 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
-import { encodedRedirect } from "@/utils/utils";
 
 export interface Todo {
   id: string;
@@ -22,7 +20,6 @@ export async function getTodos(): Promise<Todo[]> {
     .order("priority", { ascending: false })
     .order("due", { ascending: true });
 
-  // Parse the due field from string to Date if it's not null
   return (data || []).map((todo) => ({
     ...todo,
     created_at: new Date(todo.created_at),
@@ -35,7 +32,7 @@ export async function addTodo(
   description: string,
   due: Date | null,
   priority: number,
-): Promise<void> {
+): Promise<boolean> {
   const supabase = await createClient();
   const { error } = await supabase.from("todo").insert([
     {
@@ -49,12 +46,10 @@ export async function addTodo(
 
   if (error) {
     console.error("Error adding todo:", error);
-    // throw new Error("Failed to add todo");
-    encodedRedirect("error", "/protected", "Failed to add todo");
-    return;
+    return false;
   }
 
-  encodedRedirect("success", "/protected", "Todo added successfully");
+  return true;
 }
 
 export async function updateTodo(
@@ -64,7 +59,7 @@ export async function updateTodo(
   due: Date | null,
   priority: number,
   completed: boolean,
-): Promise<void> {
+): Promise<boolean> {
   const supabase = await createClient();
   const { error } = await supabase
     .from("todo")
@@ -79,24 +74,20 @@ export async function updateTodo(
 
   if (error) {
     console.error("Error updating todo:", error);
-    // throw new Error("Failed to update todo");
-    encodedRedirect("error", "/protected", "Failed to update todo");
-    return;
+    return false;
   }
 
-  encodedRedirect("success", "/protected", "Todo updated successfully");
+  return true;
 }
 
-export async function deleteTodo(id: string): Promise<void> {
+export async function deleteTodo(id: string): Promise<boolean> {
   const supabase = await createClient();
   const { error } = await supabase.from("todo").delete().eq("id", id);
 
   if (error) {
     console.error("Error deleting todo:", error);
-    // throw new Error("Failed to delete todo");
-    encodedRedirect("error", "/protected", "Failed to delete todo");
-    return;
+    return false;
   }
 
-  encodedRedirect("success", "/protected", "Todo deleted successfully");
+  return true;
 }
