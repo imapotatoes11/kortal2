@@ -43,6 +43,8 @@ export function TodoCard() {
 
   async function refresh() {
     setLoading(true);
+    setManageOpen(false);
+    setNewOpen(false);
     try {
       const data = await getTodos();
       setTodos(data || []);
@@ -95,6 +97,9 @@ export function TodoCard() {
       );
       if (!ok) return;
       await refresh();
+      setManageOpen(false);
+    } catch (e) {
+      console.error("Error toggling todo completed:", e);
     } finally {
       setBusy(false);
     }
@@ -359,7 +364,7 @@ export function TodoCard() {
 
                                       {todo.due && (
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                          Due {" "}
+                                          Due{" "}
                                           {formatShortDue(new Date(todo.due))}
                                         </p>
                                       )}

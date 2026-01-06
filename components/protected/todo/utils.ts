@@ -10,7 +10,7 @@ type TodoDraft = {
 };
 
 type TodoEditDraft = TodoDraft & {
-  id: string;
+  id: number;
   completed: boolean;
 };
 

@@ -3,7 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 
 export interface Todo {
-  id: string;
+  id: number;
   title: string;
   description: string;
   completed: boolean;
@@ -53,7 +53,7 @@ export async function addTodo(
 }
 
 export async function updateTodo(
-  id: string,
+  id: number,
   title: string,
   description: string,
   due: Date | null,
@@ -80,7 +80,7 @@ export async function updateTodo(
   return true;
 }
 
-export async function deleteTodo(id: string): Promise<boolean> {
+export async function deleteTodo(id: number): Promise<boolean> {
   const supabase = await createClient();
   const { error } = await supabase.from("todo").delete().eq("id", id);
 
