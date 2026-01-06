@@ -27,7 +27,7 @@ const AnimatedCountdown = ({
               initial={{ opacity: 0, y: 10, scale: 0.75 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -5, scale: 0.75 }}
-              transition={{ duration: 0.2, type: "ease" }}
+              transition={{ duration: 0.2, type: "tween", ease: "easeOut" }}
             >
               {hours}h
             </motion.span>
@@ -38,7 +38,7 @@ const AnimatedCountdown = ({
               initial={{ opacity: 0, y: 10, scale: 0.75 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -5, scale: 0.75 }}
-              transition={{ duration: 0.2, type: "ease" }}
+              transition={{ duration: 0.2, type: "tween", ease: "easeOut" }}
             >
               {minutes}m
             </motion.span>
@@ -52,7 +52,7 @@ const AnimatedCountdown = ({
               initial={{ opacity: 0, y: 10, scale: 0.75 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -5, scale: 0.75 }}
-              transition={{ duration: 0.2, type: "ease" }}
+              transition={{ duration: 0.2, type: "tween", ease: "easeOut" }}
             >
               {minutes}m
             </motion.span>
@@ -63,7 +63,7 @@ const AnimatedCountdown = ({
               initial={{ opacity: 0, y: 10, scale: 0.75 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -5, scale: 0.75 }}
-              transition={{ duration: 0.2, type: "ease" }}
+              transition={{ duration: 0.2, type: "tween", ease: "easeOut" }}
             >
               {seconds}s
             </motion.span>
