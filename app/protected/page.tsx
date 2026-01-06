@@ -15,6 +15,7 @@ import {
 } from "@/components/protected/events";
 import MessageHandler from "./message-handler";
 import { TodoCard } from "@/components/protected/todo";
+import { LightRays } from "@/components/magicui/light-rays";
 
 export default async function ProtectedPage(props: {
   searchParams: Promise<Message>;
@@ -39,28 +40,22 @@ export default async function ProtectedPage(props: {
   return (
     <div className="flex-1 w-full flex flex-col gap-12">
       {hasMessage && <MessageHandler message={searchParams} />}
-      {/*<div className="w-full">
-        <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
-          <InfoIcon size="16" strokeWidth={2} />
-          This is a protected page that you can only see as an authenticated
-          user
-        </div>
-      </div>*/}
       <div className="sm:w-full w-[85vw]">
         <div className="flex items-center min-h-[40dvh]">
           <Hero />
+          <LightRays />
         </div>
         <div className="flex flex-row flex-wrap gap-4 sm:gap-16 justify-center items-start">
-          {/*<Insert />*/}
-          <TodoCard />
+          <div className="flex flex-col gap-8 pt-6">
+            <TodoCard />
+            <Insert />
+          </div>
           <div className="flex flex-col gap-8 pt-6">
             <CurrentPeriod />
             <NextPeriod />
             <UpcomingEventsToday />
+            <UpcomingEventsThisWeek />
           </div>
-        </div>
-        <div className="flex items-center">
-          <Insert />
         </div>
       </div>
       <div className="sm:min-w-[40vw] mx-auto">
