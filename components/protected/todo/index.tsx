@@ -105,7 +105,7 @@ export function TodoCard() {
     }
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: number) {
     setBusy(true);
     try {
       const ok = await deleteTodo(id);
