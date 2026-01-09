@@ -41,7 +41,7 @@ export default async function ProtectedPage(props: {
     <div className="flex-1 w-full flex flex-col gap-12">
       {hasMessage && <MessageHandler message={searchParams} />}
       <div className="w-full">
-        <div className="flex items-center min-h-[40dvh]">
+        <div className="flex items-center min-h-[40svh]">
           <Hero />
           <LightRays />
         </div>
