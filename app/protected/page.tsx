@@ -58,9 +58,6 @@ export default async function ProtectedPage(props: {
           </div>
         </div>
       </div>
-      <div className="sm:min-w-[40vw] mx-auto">
-        <UpcomingEventsThisWeek />
-      </div>
       <div className="flex items-center justify-center gap-2">
         {/* <Button onClick={() => redirect('/protected/test')}>Test</Button> */}
         <DevelopmentRedirect />
