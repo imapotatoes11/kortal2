@@ -26,7 +26,7 @@ export default async function ExperimentPage() {
                     This is an experiment page that you can only see as an authenticated user
                 </div>
             </div>
-            <div className="sm:w-full w-[85vw]">
+            <div className="w-full">
                 <Hero />
                 {/* Pixel Shifting Component */}
                 <div className="mt-8 mb-8">
