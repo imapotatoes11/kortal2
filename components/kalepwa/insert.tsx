@@ -260,7 +260,7 @@ export default function Home() {
   const dayBorderClass = borderClasses[currentDate.getDay()];
 
   return (
-    <div className="flex flex-col items-center p-6">
+    <div className="flex flex-col items-center p-6 sm:scale-100 scale-90">
       {/* New mobile controls container */}
       <div className="flex sm:hidden justify-between items-center mb-4 w-full max-w-xs">
         <Button

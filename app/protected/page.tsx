@@ -45,7 +45,18 @@ export default async function ProtectedPage(props: {
           <Hero />
           <LightRays />
         </div>
-        <div className="flex flex-row flex-wrap gap-4 sm:gap-16 justify-center items-start">
+        {/* Mobile layout */}
+        <div className="flex flex-col w-full items-center gap-4 sm:hidden">
+          <TodoCard />
+          <Insert />
+          <CurrentPeriod />
+          <NextPeriod />
+          <UpcomingEventsToday />
+          <UpcomingEventsThisWeek />
+        </div>
+
+        {/* Desktop layout */}
+        <div className="hidden sm:flex flex-row flex-wrap gap-4 sm:gap-16 justify-center items-start">
           <div className="flex flex-col gap-8 pt-6">
             <TodoCard />
             <Insert />
