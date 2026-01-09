@@ -187,7 +187,7 @@ export function TodoCard() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-3 p-4 min-w-96 rounded-lg bg-white dark:bg-black shadow-lg">
+      <div className="flex w-full max-w-[95vw] flex-col gap-3 rounded-lg bg-white p-4 shadow-lg dark:bg-black sm:max-w-md">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             Todos
@@ -199,7 +199,7 @@ export function TodoCard() {
   }
 
   return (
-    <div className="flex flex-col gap-3 p-4 min-w-96 rounded-lg bg-white dark:bg-black shadow-lg">
+    <div className="flex w-full max-w-[95vw] flex-col gap-3 rounded-lg bg-white p-4 shadow-lg dark:bg-black sm:max-w-md">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Todos

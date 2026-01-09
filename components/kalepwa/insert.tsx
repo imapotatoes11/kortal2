@@ -170,9 +170,18 @@ export default function Home() {
   const requestIdRef = useRef(0);
 
   const expandVariants = {
-    expanded: { width: isMobile ? "25rem" : "30rem", height: "36rem" }, // 63vh
-    collapsed: { width: isMobile ? "22rem" : "25rem", height: "10vh" },
-    special: { width: isMobile ? "25rem" : "30rem", height: "25vh" }, // for one period
+    expanded: {
+      width: isMobile ? "min(95vw, 25rem)" : "30rem",
+      height: "36rem",
+    }, // 63vh
+    collapsed: {
+      width: isMobile ? "min(95vw, 22rem)" : "25rem",
+      height: "10vh",
+    },
+    special: {
+      width: isMobile ? "min(95vw, 25rem)" : "30rem",
+      height: "25vh",
+    }, // for one period
   };
 
   useEffect(() => {
