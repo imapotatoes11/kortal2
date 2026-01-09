@@ -28,7 +28,9 @@ export default function ProtectedLayout({
       {/*<div className="flex flex-col h-screen justify-center items-center gap-20 max-w-5xl p-5 pt-20">
         {children}
       </div>*/}
-      <div className="min-h-screen pt-20 sm:mx-12">{children}</div>
+      <div className="min-h-screen pt-20 px-4 sm:px-12 mx-auto w-full max-w-5xl">
+        {children}
+      </div>
 
       <FloatingWrapper />
       <Footer />

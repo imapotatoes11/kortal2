@@ -30,7 +30,7 @@ export default async function ProtectedPage() {
                     user
                 </div>
             </div>
-            <div className="sm:w-full w-[85vw]">
+            <div className="w-full">
                 <Hero />
                 <Insert />
             </div>
