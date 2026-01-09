@@ -31,7 +31,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="flex justify-center items-center h-screen w-screen">
+    <main className="flex justify-center items-center min-h-screen w-full">
       <LoggedOutDotGridBackground />
       <ThemeSwitcherMinimal className="fixed z-20 top-8 right-8" />
       <CrosshairSystem
