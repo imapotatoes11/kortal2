@@ -13,8 +13,8 @@ export default function ProtectedLayout({
   return (
     <main>
       {/*<LoggedOutDotGridBackground />*/}
-      <nav className="w-full backdrop-blur-2xl z-50 fixed top-0 flex justify-center border-b border-b-foreground/10 h-16">
-        <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
+      <nav className="w-full backdrop-blur-2xl z-50 fixed top-0 flex justify-center border-b border-b-foreground/10 min-h-16 pt-[env(safe-area-inset-top)]">
+        <div className="w-full max-w-5xl flex justify-between items-center p-3 text-sm pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))]">
           <div className="flex gap-5 items-center font-semibold text-2xl">
             <Link href={"/"}>
               <span className="font-light">k</span>
@@ -28,7 +28,9 @@ export default function ProtectedLayout({
       {/*<div className="flex flex-col h-screen justify-center items-center gap-20 max-w-5xl p-5 pt-20">
         {children}
       </div>*/}
-      <div className="min-h-screen pt-20 sm:mx-12">{children}</div>
+      <div className="min-h-screen pt-[calc(5rem+env(safe-area-inset-top))] px-4 sm:px-12">
+        {children}
+      </div>
 
       <FloatingWrapper />
       <Footer />
