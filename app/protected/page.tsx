@@ -40,10 +40,10 @@ export default async function ProtectedPage(props: {
   return (
     <div className="flex-1 w-full flex flex-col gap-12">
       {hasMessage && <MessageHandler message={searchParams} />}
+      <LightRays />
       <div className="w-full">
         <div className="flex items-center min-h-[40svh]">
           <Hero />
-          <LightRays />
         </div>
         {/* Mobile layout */}
         <div className="flex flex-col w-full items-center gap-4 sm:hidden">
@@ -56,8 +56,8 @@ export default async function ProtectedPage(props: {
         </div>
 
         {/* Desktop layout */}
-        <div className="hidden sm:flex flex-row flex-wrap gap-4 sm:gap-16 justify-center items-start">
-          <div className="flex flex-col gap-8 pt-6">
+        <div className="hidden sm:flex flex-row flex-wrap gap-4 w-full sm:gap-8 justify-center items-start">
+          <div className="flex flex-col gap-8 pt-6 max-w-[30vw]">
             <TodoCard />
             <Insert />
           </div>

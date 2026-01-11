@@ -281,9 +281,7 @@ export default function Home() {
           <ChevronRight />
         </Button>
       </div>
-      <div
-        className={`transition-all flex flex-row items-center ${data.periods.length > 0 ? "gap-4" : "gap-12"}`}
-      >
+      <div className={`transition-all flex flex-row items-center gap-4`}>
         <Button
           onClick={handlePrev}
           variant="outline"
