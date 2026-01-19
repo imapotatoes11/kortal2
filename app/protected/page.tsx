@@ -16,6 +16,7 @@ import {
 import MessageHandler from "./message-handler";
 import { TodoCard } from "@/components/protected/todo";
 import { LightRays } from "@/components/magicui/light-rays";
+import AnnouncementsCard from "@/components/protected/announcements-card";
 
 export default async function ProtectedPage(props: {
   searchParams: Promise<Message>;
@@ -44,6 +45,9 @@ export default async function ProtectedPage(props: {
       <div className="w-full">
         <div className="flex items-center min-h-[40svh]">
           <Hero />
+        </div>
+        <div className="w-full mt-6">
+          <AnnouncementsCard />
         </div>
         {/* Mobile layout */}
         <div className="flex flex-col w-full items-center gap-4 sm:hidden">
