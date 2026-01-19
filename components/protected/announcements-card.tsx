@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import AnnouncementsRefreshButton from "@/components/protected/announcements-refresh-button";
 
 interface Announcement {
   id: string;
@@ -57,10 +58,11 @@ export default async function AnnouncementsCard() {
 
   return (
     <Card className="w-full shadow-lg bg-white dark:bg-black">
-      <CardHeader className="pb-4">
+      <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Urgent Announcements
         </CardTitle>
+        <AnnouncementsRefreshButton />
       </CardHeader>
       <CardContent className="pt-0">
         {announcements.length === 0 ? (
