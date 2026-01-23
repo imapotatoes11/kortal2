@@ -26,15 +26,19 @@ function formatDate(value?: string | null) {
   });
 }
 
-function getBaseUrl() {
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
+function getBackendUrl() {
+  // Use the backend URL from environment variables
+  const backendUrl = process.env.BACKEND_URL;
+  if (backendUrl) {
+    // Remove trailing slash if present
+    return backendUrl.replace(/\/$/, "");
   }
-  return "http://localhost:3000";
+  // Fallback to localhost for local development
+  return "http://localhost:5000";
 }
 
 async function fetchAnnouncements(): Promise<Announcement[]> {
-  const endpoint = `${getBaseUrl()}/api/announcements/get`;
+  const endpoint = `${getBackendUrl()}/api/announcements/get`;
   try {
     const response = await fetch(endpoint, {
       cache: "no-store",
