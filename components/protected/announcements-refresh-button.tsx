@@ -1,20 +1,34 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export default function AnnouncementsRefreshButton() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+interface AnnouncementsRefreshButtonProps {
+  onRefresh?: () => Promise<void> | void;
+}
+
+export default function AnnouncementsRefreshButton({
+  onRefresh,
+}: AnnouncementsRefreshButtonProps) {
+  const [isPending, setIsPending] = useState(false);
+
+  const handleRefresh = async () => {
+    setIsPending(true);
+    try {
+      if (onRefresh) {
+        await onRefresh();
+      }
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
-      onClick={() => startTransition(() => router.refresh())}
+      onClick={handleRefresh}
       disabled={isPending}
       aria-live="polite"
     >
