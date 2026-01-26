@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 
 interface Announcement {
   id: string;
@@ -74,6 +75,7 @@ export default function BrowseAnnouncementsDialog({
     has_prev: false,
   });
   const [loading, setLoading] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
 
   const fetchPage = async (page: number) => {
     setLoading(true);
@@ -119,19 +121,93 @@ export default function BrowseAnnouncementsDialog({
     }
   };
 
+  // Keyboard shortcuts for navigation
+  useKeyboardShortcuts([
+    {
+      key: "ArrowLeft",
+      handler: handlePrevPage,
+      description: "Previous page",
+    },
+    {
+      key: "ArrowRight",
+      handler: handleNextPage,
+      description: "Next page",
+    },
+    {
+      key: "j",
+      handler: () => {
+        setSelectedIndex((prev) => Math.min(prev + 1, announcements.length - 1));
+      },
+      description: "Select next announcement",
+    },
+    {
+      key: "k",
+      handler: () => {
+        setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      },
+      description: "Select previous announcement",
+    },
+    {
+      key: "Enter",
+      handler: () => {
+        if (selectedIndex >= 0 && selectedIndex < announcements.length) {
+          onOpenChange(false);
+          onAnnouncementClick(announcements[selectedIndex]);
+        }
+      },
+      description: "Open selected announcement",
+    },
+    {
+      key: "Escape",
+      handler: () => onOpenChange(false),
+      description: "Close dialog",
+    },
+  ]);
+
+  // Reset selection when page changes
+  useEffect(() => {
+    setSelectedIndex(-1);
+  }, [pagination.current_page]);
+
+  // Scroll selected item into view
+  useEffect(() => {
+    if (selectedIndex >= 0) {
+      const element = document.querySelector(`[data-announcement-index="${selectedIndex}"]`);
+      if (element) {
+        element.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    }
+  }, [selectedIndex]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[80vh] flex flex-col">
+      <DialogContent
+        className={cn(
+          "max-w-3xl max-h-[80vh] flex flex-col",
+          // Bottom sheet on mobile
+          "sm:max-w-3xl sm:rounded-lg",
+          "max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto",
+          "max-sm:max-h-[90vh] max-sm:rounded-t-2xl max-sm:rounded-b-none"
+        )}
+        aria-describedby="browse-announcements-description"
+      >
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             Browse All Announcements
           </DialogTitle>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p
+            className="text-sm text-gray-500 dark:text-gray-400"
+            id="browse-announcements-description"
+          >
             {pagination.total_count} total announcements
           </p>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto space-y-2 pr-2">
+        <div
+          className="flex-1 overflow-y-auto space-y-2 pr-2"
+          role="list"
+          aria-label="Announcements list"
+        >
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -145,8 +221,9 @@ export default function BrowseAnnouncementsDialog({
               </p>
             </div>
           ) : (
-            announcements.map((announcement) => {
+            announcements.map((announcement, index) => {
               const isSchoolAdmin = announcement.course === SCHOOL_ADMIN_LABEL;
+              const isSelected = index === selectedIndex;
               return (
                 <button
                   key={announcement.id}
@@ -154,7 +231,17 @@ export default function BrowseAnnouncementsDialog({
                     onOpenChange(false);
                     onAnnouncementClick(announcement);
                   }}
-                  className="w-full text-left group flex flex-col gap-1 rounded-lg border border-gray-200 dark:border-gray-800 p-3 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:hover:border-gray-700 dark:hover:bg-gray-900"
+                  data-announcement-index={index}
+                  className={cn(
+                    "w-full text-left group flex flex-col gap-1 rounded-lg border p-3 transition-colors",
+                    "hover:border-gray-300 hover:bg-gray-50 dark:hover:border-gray-700 dark:hover:bg-gray-900",
+                    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
+                    isSelected
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30 ring-2 ring-blue-500"
+                      : "border-gray-200 dark:border-gray-800"
+                  )}
+                  aria-label={`${announcement.title} from ${announcement.course}`}
+                  aria-selected={isSelected}
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
@@ -193,28 +280,39 @@ export default function BrowseAnnouncementsDialog({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-800">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePrevPage}
-            disabled={!pagination.has_prev || loading}
-          >
-            <ChevronLeft className="h-4 w-4 mr-1" />
-            Previous
-          </Button>
-          <span className="text-sm text-gray-600 dark:text-gray-400">
-            Page {pagination.current_page} of {pagination.total_pages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleNextPage}
-            disabled={!pagination.has_next || loading}
-          >
-            Next
-            <ChevronRight className="h-4 w-4 ml-1" />
-          </Button>
+        <div className="flex flex-col gap-2 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePrevPage}
+              disabled={!pagination.has_prev || loading}
+              aria-label="Previous page (keyboard shortcut: Left Arrow)"
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" aria-hidden="true" />
+              Previous
+            </Button>
+            <span className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
+              Page {pagination.current_page} of {pagination.total_pages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleNextPage}
+              disabled={!pagination.has_next || loading}
+              aria-label="Next page (keyboard shortcut: Right Arrow)"
+            >
+              Next
+              <ChevronRight className="h-4 w-4 ml-1" aria-hidden="true" />
+            </Button>
+          </div>
+          <div className="text-xs text-gray-500 dark:text-gray-400 text-center" role="note">
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">J</kbd>/<kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">K</kbd> to navigate
+            {" • "}
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">Enter</kbd> to open
+            {" • "}
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">←</kbd>/<kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">→</kbd> for pages
+          </div>
         </div>
       </DialogContent>
     </Dialog>
