@@ -40,14 +40,20 @@ function getBackendUrl() {
   if (backendUrl) {
     return backendUrl.replace(/\/$/, "");
   }
-  return "http://localhost:5000";
+  // return "http://localhost:5000";
+  return "https://kaleflake.vercel.app";
 }
 
 export default function AnnouncementsCard() {
-  const [relevantAnnouncements, setRelevantAnnouncements] = useState<Announcement[]>([]);
-  const [nonRelevantAnnouncements, setNonRelevantAnnouncements] = useState<Announcement[]>([]);
+  const [relevantAnnouncements, setRelevantAnnouncements] = useState<
+    Announcement[]
+  >([]);
+  const [nonRelevantAnnouncements, setNonRelevantAnnouncements] = useState<
+    Announcement[]
+  >([]);
   const [showNonRelevant, setShowNonRelevant] = useState(false);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] =
+    useState<Announcement | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [browseDialogOpen, setBrowseDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -110,7 +116,10 @@ export default function AnnouncementsCard() {
     },
   ]);
 
-  const renderAnnouncement = (announcement: Announcement, isNonRelevant = false) => {
+  const renderAnnouncement = (
+    announcement: Announcement,
+    isNonRelevant = false,
+  ) => {
     const isSchoolAdmin = announcement.course === SCHOOL_ADMIN_LABEL;
     return (
       <button
@@ -119,7 +128,7 @@ export default function AnnouncementsCard() {
         className={cn(
           "w-full text-left group flex flex-col gap-1 rounded-lg border border-transparent p-3 transition-colors hover:border-gray-200 hover:bg-gray-50 dark:hover:border-gray-800 dark:hover:bg-gray-900",
           "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
-          isNonRelevant && "opacity-75"
+          isNonRelevant && "opacity-75",
         )}
         role="listitem"
         aria-label={`${announcement.title} from ${announcement.course}, published ${formatDate(announcement.published_at)}`}
@@ -130,7 +139,9 @@ export default function AnnouncementsCard() {
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-          <span aria-label={`Published on ${formatDate(announcement.published_at)}`}>
+          <span
+            aria-label={`Published on ${formatDate(announcement.published_at)}`}
+          >
             {formatDate(announcement.published_at)}
           </span>
           <span aria-hidden="true">•</span>
@@ -162,16 +173,22 @@ export default function AnnouncementsCard() {
           className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center pointer-events-none"
           style={{
             transform: `translateY(${Math.min(pullToRefresh.pullDistance, 100)}px)`,
-            transition: pullToRefresh.isRefreshing ? "transform 0.3s ease" : "none",
+            transition: pullToRefresh.isRefreshing
+              ? "transform 0.3s ease"
+              : "none",
           }}
           aria-live="polite"
-          aria-label={pullToRefresh.shouldTrigger ? "Release to refresh" : "Pull down to refresh"}
+          aria-label={
+            pullToRefresh.shouldTrigger
+              ? "Release to refresh"
+              : "Pull down to refresh"
+          }
         >
           <div className="bg-white dark:bg-gray-900 rounded-full p-3 shadow-lg">
             <RefreshCw
               className={cn(
                 "h-5 w-5 text-blue-500",
-                pullToRefresh.shouldTrigger && "animate-spin"
+                pullToRefresh.shouldTrigger && "animate-spin",
               )}
               aria-hidden="true"
             />
@@ -204,29 +221,47 @@ export default function AnnouncementsCard() {
         </CardHeader>
         <CardContent className="pt-0">
           {loading ? (
-            <div className="flex items-center justify-center py-4" role="status" aria-live="polite">
-              <RefreshCw className="h-4 w-4 mr-2 animate-spin" aria-hidden="true" />
+            <div
+              className="flex items-center justify-center py-4"
+              role="status"
+              aria-live="polite"
+            >
+              <RefreshCw
+                className="h-4 w-4 mr-2 animate-spin"
+                aria-hidden="true"
+              />
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 Loading announcements...
               </span>
             </div>
           ) : (
             <>
-              {relevantAnnouncements.length === 0 && nonRelevantAnnouncements.length === 0 ? (
-                <p className="text-sm text-gray-500 dark:text-gray-400" role="status">
+              {relevantAnnouncements.length === 0 &&
+              nonRelevantAnnouncements.length === 0 ? (
+                <p
+                  className="text-sm text-gray-500 dark:text-gray-400"
+                  role="status"
+                >
                   No announcements available.
                 </p>
               ) : (
                 <div className="space-y-4">
                   {/* Relevant/Urgent Announcements */}
                   {relevantAnnouncements.length > 0 && (
-                    <div className="space-y-2" role="region" aria-label="Urgent announcements">
+                    <div
+                      className="space-y-2"
+                      role="region"
+                      aria-label="Urgent announcements"
+                    >
                       <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                         Urgent Updates
                       </h4>
-                      <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-2" role="list">
+                      <div
+                        className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-2"
+                        role="list"
+                      >
                         {relevantAnnouncements.map((announcement) =>
-                          renderAnnouncement(announcement)
+                          renderAnnouncement(announcement),
                         )}
                       </div>
                     </div>
@@ -234,7 +269,11 @@ export default function AnnouncementsCard() {
 
                   {/* Non-Relevant Announcements (Collapsible) */}
                   {nonRelevantAnnouncements.length > 0 && (
-                    <div className="space-y-2" role="region" aria-label="Other announcements">
+                    <div
+                      className="space-y-2"
+                      role="region"
+                      aria-label="Other announcements"
+                    >
                       <button
                         onClick={() => setShowNonRelevant(!showNonRelevant)}
                         className="flex items-center justify-between w-full text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1"
@@ -242,7 +281,10 @@ export default function AnnouncementsCard() {
                         aria-controls="non-relevant-announcements"
                         aria-label={`${showNonRelevant ? "Hide" : "Show"} other announcements (${nonRelevantAnnouncements.length}) - keyboard shortcut: N`}
                       >
-                        <span>Other Announcements ({nonRelevantAnnouncements.length})</span>
+                        <span>
+                          Other Announcements ({nonRelevantAnnouncements.length}
+                          )
+                        </span>
                         {showNonRelevant ? (
                           <ChevronUp className="h-4 w-4" aria-hidden="true" />
                         ) : (
@@ -256,7 +298,7 @@ export default function AnnouncementsCard() {
                           role="list"
                         >
                           {nonRelevantAnnouncements.map((announcement) =>
-                            renderAnnouncement(announcement, true)
+                            renderAnnouncement(announcement, true),
                           )}
                         </div>
                       )}
@@ -264,12 +306,24 @@ export default function AnnouncementsCard() {
                   )}
 
                   {/* Keyboard shortcuts hint */}
-                  <div className="text-xs text-gray-500 dark:text-gray-400 text-center pt-2 border-t border-gray-200 dark:border-gray-800" role="note">
-                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">R</kbd> to refresh
+                  <div
+                    className="text-xs text-gray-500 dark:text-gray-400 text-center pt-2 border-t border-gray-200 dark:border-gray-800"
+                    role="note"
+                  >
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                      R
+                    </kbd>{" "}
+                    to refresh
                     {" • "}
-                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">B</kbd> to browse
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                      B
+                    </kbd>{" "}
+                    to browse
                     {" • "}
-                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">N</kbd> to toggle other
+                    <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                      N
+                    </kbd>{" "}
+                    to toggle other
                   </div>
                 </div>
               )}
