@@ -57,7 +57,8 @@ function getBackendUrl() {
   if (backendUrl) {
     return backendUrl.replace(/\/$/, "");
   }
-  return "http://localhost:5000";
+  // return "http://localhost:5000";
+  return "https://kaleflake.vercel.app";
 }
 
 export default function BrowseAnnouncementsDialog({
@@ -87,7 +88,7 @@ export default function BrowseAnnouncementsDialog({
           headers: {
             accept: "application/json",
           },
-        }
+        },
       );
       if (!response.ok) {
         throw new Error("Failed to fetch");
@@ -136,7 +137,9 @@ export default function BrowseAnnouncementsDialog({
     {
       key: "j",
       handler: () => {
-        setSelectedIndex((prev) => Math.min(prev + 1, announcements.length - 1));
+        setSelectedIndex((prev) =>
+          Math.min(prev + 1, announcements.length - 1),
+        );
       },
       description: "Select next announcement",
     },
@@ -172,7 +175,9 @@ export default function BrowseAnnouncementsDialog({
   // Scroll selected item into view
   useEffect(() => {
     if (selectedIndex >= 0) {
-      const element = document.querySelector(`[data-announcement-index="${selectedIndex}"]`);
+      const element = document.querySelector(
+        `[data-announcement-index="${selectedIndex}"]`,
+      );
       if (element) {
         element.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
@@ -187,7 +192,7 @@ export default function BrowseAnnouncementsDialog({
           // Bottom sheet on mobile
           "sm:max-w-3xl sm:rounded-lg",
           "max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto",
-          "max-sm:max-h-[90vh] max-sm:rounded-t-2xl max-sm:rounded-b-none"
+          "max-sm:max-h-[90vh] max-sm:rounded-t-2xl max-sm:rounded-b-none",
         )}
         aria-describedby="browse-announcements-description"
       >
@@ -238,7 +243,7 @@ export default function BrowseAnnouncementsDialog({
                     "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
                     isSelected
                       ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30 ring-2 ring-blue-500"
-                      : "border-gray-200 dark:border-gray-800"
+                      : "border-gray-200 dark:border-gray-800",
                   )}
                   aria-label={`${announcement.title} from ${announcement.course}`}
                   aria-selected={isSelected}
@@ -272,7 +277,9 @@ export default function BrowseAnnouncementsDialog({
                     )}
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
-                    {announcement.ai_summary || announcement.content || "No summary available."}
+                    {announcement.ai_summary ||
+                      announcement.content ||
+                      "No summary available."}
                   </p>
                 </button>
               );
@@ -292,7 +299,10 @@ export default function BrowseAnnouncementsDialog({
               <ChevronLeft className="h-4 w-4 mr-1" aria-hidden="true" />
               Previous
             </Button>
-            <span className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
+            <span
+              className="text-sm text-gray-600 dark:text-gray-400"
+              aria-live="polite"
+            >
               Page {pagination.current_page} of {pagination.total_pages}
             </span>
             <Button
@@ -306,12 +316,32 @@ export default function BrowseAnnouncementsDialog({
               <ChevronRight className="h-4 w-4 ml-1" aria-hidden="true" />
             </Button>
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 text-center" role="note">
-            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">J</kbd>/<kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">K</kbd> to navigate
+          <div
+            className="text-xs text-gray-500 dark:text-gray-400 text-center"
+            role="note"
+          >
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+              J
+            </kbd>
+            /
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+              K
+            </kbd>{" "}
+            to navigate
             {" • "}
-            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">Enter</kbd> to open
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+              Enter
+            </kbd>{" "}
+            to open
             {" • "}
-            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">←</kbd>/<kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">→</kbd> for pages
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+              ←
+            </kbd>
+            /
+            <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+              →
+            </kbd>{" "}
+            for pages
           </div>
         </div>
       </DialogContent>
