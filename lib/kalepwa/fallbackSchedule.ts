@@ -21,40 +21,40 @@ export type ScheduleResponse = {
 // Helpers to construct period entries (regenerate every semester as needed)
 const p1 = (p: string, t1: string, t2: string): Period => ({
   period: p,
-  course: "spare",
-  name: "spare",
-  teacher: "",
-  room: "",
+  course: "SCH4U1-21",
+  name: "Chemistry",
+  teacher: "N. Sivaharan",
+  room: "268",
   time1: t1,
   time2: t2,
 });
 
 const p2 = (p: string, t1: string, t2: string): Period => ({
   period: p,
-  course: "IDC4U1-12",
-  name: "Financial Securities",
-  teacher: "S. Gallacher",
-  room: "237",
+  course: "AMK4M1-22",
+  name: "Keyboard Music",
+  teacher: "E. Luo",
+  room: "227",
   time1: t1,
   time2: t2,
 });
 
 const p3 = (p: string, t1: string, t2: string): Period => ({
   period: p,
-  course: "GLE4O9-13",
-  name: "Advanced Learning Strategies",
-  teacher: "M. Nakevska",
-  room: "210",
+  course: "CLN4U1-23",
+  name: "Canadian and International Law",
+  teacher: "M. Melessanakis",
+  room: "132",
   time1: t1,
   time2: t2,
 });
 
 const p4 = (p: string, t1: string, t2: string): Period => ({
   period: p,
-  course: "ENG4U6-14",
-  name: "English",
-  teacher: "L. Dudgeon",
-  room: "123",
+  course: "spare",
+  name: "",
+  teacher: "",
+  room: "",
   time1: t1,
   time2: t2,
 });
