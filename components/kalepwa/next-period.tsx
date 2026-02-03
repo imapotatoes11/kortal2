@@ -220,9 +220,9 @@ export default function NextPeriod({ special = false }: { special?: boolean }) {
     if (nextPeriod && secondsUntilNextPeriod != null) {
         return (
             <div
-                className={`flex flex-col justify-start gap-2 sm:min-w-[24rem] ${special ? '' : 'p-6 bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg'}`}
+                className={`flex flex-col justify-start gap-4 ${special ? 'sm:min-w-[24rem]' : 'p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg'}`}
             >
-                <span>
+                <span className="font-medium">
                     Next period in {getFormattedSeconds(secondsUntilNextPeriod)}
                     :
                 </span>
@@ -241,8 +241,10 @@ export default function NextPeriod({ special = false }: { special?: boolean }) {
         );
     } else {
         return (
-            <div className="flex flex-col justify-start gap-2 p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg">
-                <span className="text-lg text-gray-500 dark:text-gray-400">No more periods for today.</span>
+            <div className="flex flex-col justify-start gap-4 p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg">
+                <span className="text-lg font-medium text-gray-500 dark:text-gray-400">
+                    No more periods for today
+                </span>
             </div>
         );
     }

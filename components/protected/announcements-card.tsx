@@ -200,7 +200,7 @@ export default function AnnouncementsCard() {
             )}
 
             <Card
-                className="w-full shadow-md bg-white dark:bg-black border border-gray-200 dark:border-gray-800"
+                className="w-full shadow-sm bg-white dark:bg-black border border-gray-200 dark:border-gray-800"
                 role="region"
                 aria-label="Announcements"
             >

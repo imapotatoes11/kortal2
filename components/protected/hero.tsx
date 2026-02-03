@@ -292,7 +292,7 @@ export default function Hero() {
                             )}
                         </div>
                     )}
-                    <div className="flex flex-row gap-4 mt-6 flex-wrap justify-center p-6 bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg">
+                    <div className="flex flex-row gap-4 mt-4 flex-wrap justify-center p-6 bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg">
                         <CurrentPeriod special />
                         <NextPeriod special />
                     </div>
@@ -321,9 +321,9 @@ const parseEvent = (event: Event | null) => {
         <Dialog>
             <DialogTrigger onClick={() => setOpen(true)}>
                 <motion.div
-                    className="cursor-pointer px-2 py-0.5 border border-gray-200 dark:border-gray-800 rounded-md hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors duration-150"
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                    className="cursor-pointer px-2 py-1 border border-gray-200 dark:border-gray-800 rounded-md hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors duration-150 text-sm font-medium"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.15, ease: 'easeOut' }}
                 >
                     {event.name}
                 </motion.div>
