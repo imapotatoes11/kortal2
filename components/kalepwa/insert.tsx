@@ -170,9 +170,9 @@ export default function Home() {
     const requestIdRef = useRef(0);
 
     const expandVariants = {
-        expanded: { width: isMobile ? '25rem' : '30rem', height: '36rem' }, // 63vh
-        collapsed: { width: isMobile ? '22rem' : '25rem', height: '10vh' },
-        special: { width: isMobile ? '25rem' : '30rem', height: '25vh' }, // for one period
+        expanded: { width: isMobile ? '100%' : '30rem', height: '36rem' }, // 63vh
+        collapsed: { width: isMobile ? '100%' : '25rem', height: '10vh' },
+        special: { width: isMobile ? '100%' : '30rem', height: '25vh' }, // for one period
     };
 
     useEffect(() => {
@@ -262,7 +262,7 @@ export default function Home() {
     const dayBorderClass = borderClasses[currentDate.getDay()];
 
     return (
-        <div className="flex flex-col items-center p-6 sm:scale-100 scale-90">
+        <div className="flex flex-col items-center sm:p-6 sm:scale-100 scale-90 w-full">
             {/* New mobile controls container */}
             <div className="flex sm:hidden justify-between items-center mb-4 w-full max-w-xs">
                 <Button

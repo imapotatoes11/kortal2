@@ -219,7 +219,7 @@ export default function CurrentPeriod({
     if (currentPeriod) {
         return (
             <div
-                className={`flex flex-col justify-start gap-4 ${special ? 'sm:min-w-[24rem]' : 'p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg'}`}
+                className={`flex flex-col justify-start gap-4 w-full ${special ? 'sm:min-w-[24rem]' : 'p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg'}`}
             >
                 <span className="text-lg font-medium">Currently in:</span>
                 <Shed
@@ -238,7 +238,7 @@ export default function CurrentPeriod({
         );
     } else {
         return (
-            <div className="flex flex-col justify-start gap-4 p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg">
+            <div className="flex flex-col justify-start gap-4 p-6 w-full sm:min-w-[24rem] bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800 rounded-lg">
                 <span className="text-lg font-medium text-gray-500 dark:text-gray-400">
                     No current period
                 </span>

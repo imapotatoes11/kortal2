@@ -50,7 +50,7 @@ export default async function ProtectedPage(props: {
                     <AnnouncementsCard />
                 </div>
                 {/* Mobile layout */}
-                <div className="flex flex-col w-full items-center gap-4 sm:hidden">
+                <div className="flex flex-col w-full gap-4 sm:hidden">
                     <TodoCard />
                     <Insert />
                     <CurrentPeriod />
