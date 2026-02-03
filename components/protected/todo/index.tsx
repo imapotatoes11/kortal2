@@ -187,7 +187,7 @@ export function TodoCard() {
 
     if (loading) {
         return (
-            <div className="flex flex-col gap-3 p-4 max-w-[95vw] sm:min-w-96 rounded-lg bg-white dark:bg-black shadow-lg">
+            <div className="flex flex-col gap-4 p-6 max-w-[95vw] sm:min-w-96 rounded-lg bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between gap-3">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                         Todos
@@ -201,17 +201,21 @@ export function TodoCard() {
     }
 
     return (
-        <div className="flex flex-col gap-3 p-4 max-w-[95vw] sm:min-w-96 rounded-lg bg-white dark:bg-black shadow-lg">
+        <div className="flex flex-col gap-4 p-6 max-w-[95vw] sm:min-w-96 rounded-lg bg-white dark:bg-black shadow-sm border border-gray-200 dark:border-gray-800">
             <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     Todos
                 </h2>
 
-                <div className="flex items-center gap-0">
+                <div className="flex items-center -mr-2">
                     <Dialog open={newOpen} onOpenChange={setNewOpen}>
                         <DialogTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <PlusCircleIcon size={24} />
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-9 w-9"
+                            >
+                                <PlusCircleIcon size={20} />
                             </Button>
                         </DialogTrigger>
                         <DialogContent>
@@ -228,8 +232,12 @@ export function TodoCard() {
 
                     <Dialog open={manageOpen} onOpenChange={setManageOpen}>
                         <DialogTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <EllipsisIcon size={24} />
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-9 w-9"
+                            >
+                                <EllipsisIcon size={20} />
                             </Button>
                         </DialogTrigger>
 

@@ -26,9 +26,9 @@ function TodoRow({
 
     return (
         <div
-            className="w-full text-left p-4 rounded-lg shadow-lg
+            className="w-full text-left p-4 rounded-lg border border-gray-200 dark:border-gray-800
                  bg-white dark:bg-black hover:bg-gray-50 dark:hover:bg-gray-900
-                 transition-colors duration-200"
+                 transition-colors duration-150"
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 flex-1">
