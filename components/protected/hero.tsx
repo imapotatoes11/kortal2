@@ -20,7 +20,7 @@ const AnimatedCountdown = ({
     seconds: number;
 }) => {
     return (
-        <div className="flex flex-row gap-1">
+        <div className="flex flex-row gap-1.5">
             {hours > 0 ? (
                 <>
                     <AnimatePresence mode="wait">
@@ -110,7 +110,7 @@ const AnimatedDateTime = ({
     ];
 
     return (
-        <div className="flex flex-row gap-0 text-2xl font-medium align-top">
+        <div className="flex flex-row text-2xl font-medium align-top">
             {/* Date segments - existing code */}
             {dateSegments.map((segment, index) => (
                 <React.Fragment key={segment.key}>
@@ -169,7 +169,7 @@ const AnimatedDateTime = ({
             </div>
 
             {/* AM/PM indicator */}
-            <span className="text-xs ml-1 mx-0">
+            <span className="text-xs ml-1">
                 <AnimatePresence mode="wait">
                     <motion.span
                         // key={isAm}
@@ -267,7 +267,7 @@ export default function Hero() {
                         }
                     </div> */}
                     {!!timeRemainingToNextEvent && (
-                        <div className="text-lg flex flex-row gap-1 justify-center items-center">
+                        <div className="text-sm text-gray-600 dark:text-gray-400 flex flex-row gap-1.5 justify-center items-center">
                             Next event: {parseEvent(nextEvent)}
                             in{' '}
                             {timeRemainingToNextEvent ? (
@@ -292,7 +292,7 @@ export default function Hero() {
                             )}
                         </div>
                     )}
-                    <div className="flex flex-row gap-4 mt-6 flex-wrap justify-center p-4 bg-white dark:bg-black shadow-lg rounded-xl">
+                    <div className="flex flex-row gap-4 mt-6 flex-wrap justify-center p-6 bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg">
                         <CurrentPeriod special />
                         <NextPeriod special />
                     </div>
@@ -321,7 +321,7 @@ const parseEvent = (event: Event | null) => {
         <Dialog>
             <DialogTrigger onClick={() => setOpen(true)}>
                 <motion.div
-                    className="cursor-pointer px-1 py-0 border-gray-200 dark:border-gray-800 border-[1px] rounded-md hover:bg-gray-100 dark:hover:bg-gray-900"
+                    className="cursor-pointer px-2 py-0.5 border border-gray-200 dark:border-gray-800 rounded-md hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors duration-150"
                     whileHover={{ scale: 1.1 }}
                     transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                 >

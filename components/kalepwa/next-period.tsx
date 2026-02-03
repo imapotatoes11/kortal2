@@ -220,7 +220,7 @@ export default function NextPeriod({ special = false }: { special?: boolean }) {
     if (nextPeriod && secondsUntilNextPeriod != null) {
         return (
             <div
-                className={`flex flex-col justify-start gap-2 sm:min-w-[24rem] ${special ? '' : 'p-4 bg-white dark:bg-black shadow-lg rounded-xl'}`}
+                className={`flex flex-col justify-start gap-2 sm:min-w-[24rem] ${special ? '' : 'p-6 bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg'}`}
             >
                 <span>
                     Next period in {getFormattedSeconds(secondsUntilNextPeriod)}
@@ -240,6 +240,10 @@ export default function NextPeriod({ special = false }: { special?: boolean }) {
             </div>
         );
     } else {
-        return <div className="p-4">No more periods for today.</div>;
+        return (
+            <div className="flex flex-col justify-start gap-2 p-6 sm:min-w-[24rem] bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800 rounded-lg">
+                <span className="text-lg text-gray-500 dark:text-gray-400">No more periods for today.</span>
+            </div>
+        );
     }
 }

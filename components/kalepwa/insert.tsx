@@ -302,7 +302,7 @@ export default function Home() {
                               : 'collapsed'
                     }
                     transition={{ duration: 0.5, type: 'spring', bounce: 0.25 }}
-                    className={`relative border-2 ${dayBorderClass} border-opacity-50 dark:border-opacity-35 bg-white dark:bg-zinc-950 py-12 px-6 rounded-2xl shadow-xl flex flex-col justify-between items-center gap-2 text-left`}
+                    className={`relative border ${dayBorderClass} border-opacity-60 dark:border-opacity-40 bg-white dark:bg-zinc-950 py-10 px-6 rounded-xl shadow-md flex flex-col justify-between items-center gap-2 text-left`}
                 >
                     {buffering && (
                         <div

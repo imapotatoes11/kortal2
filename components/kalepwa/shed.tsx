@@ -109,16 +109,16 @@ export default function Shed({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.75, y: -50 }}
                 transition={{ duration: 0.5, type: 'spring', bounce: 0.25 }}
-                className="transition-all w-full flex flex-row bg-[#fcfcfc] dark:bg-neutral-900 p-4 px-6 rounded-lg gap-12 shadow-md justify-between"
+                className="transition-all w-full flex flex-row bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-4 px-6 rounded-lg gap-12 justify-between"
             >
                 <div className="my-0.5 animate-pulse">
-                    <div className="h-4 w-40 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
-                    <div className="h-3 w-32 bg-gray-300 dark:bg-gray-700 rounded"></div>
+                    <div className="h-4 w-40 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                    <div className="h-3 w-32 bg-gray-200 dark:bg-gray-700 rounded"></div>
                 </div>
                 <div className="animate-pulse">
-                    <div className="h-5 w-24 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
-                    <div className="h-4 w-28 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
-                    <div className="h-3 w-20 bg-gray-300 dark:bg-gray-700 rounded"></div>
+                    <div className="h-5 w-24 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                    <div className="h-4 w-28 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                    <div className="h-3 w-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
                 </div>
             </motion.div>
         );
@@ -131,7 +131,7 @@ export default function Shed({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.75, y: -50 }}
                 transition={{ duration: 0.5, type: 'spring', bounce: 0.25 }}
-                className="relative w-full flex flex-row bg-[#fcfcfc] dark:bg-neutral-900 p-4 px-6 rounded-lg gap-12 shadow-md justify-between"
+                className="relative w-full flex flex-row bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-4 px-6 rounded-lg gap-12 justify-between"
             >
                 <div className="my-0.5">
                     <p>
@@ -155,7 +155,7 @@ export default function Shed({
             whileHover={{ scale: 1.05 }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`relative transition-all w-full flex flex-row ${isHovered ? 'bg-white shadow-lg dark:bg-[#040404]' : 'bg-[#fcfcfc] shadow-md dark:bg-neutral-900'} p-4 px-6 rounded-lg gap-12 justify-between`}
+            className={`relative transition-all w-full flex flex-row border border-gray-200 dark:border-gray-800 ${isHovered ? 'bg-white dark:bg-gray-800' : 'bg-gray-50 dark:bg-gray-900'} p-4 px-6 rounded-lg gap-12 justify-between`}
         >
             <AnimatePresence mode="wait">
                 {isHovered ? (

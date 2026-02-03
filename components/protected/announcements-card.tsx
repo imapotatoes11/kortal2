@@ -200,11 +200,11 @@ export default function AnnouncementsCard() {
             )}
 
             <Card
-                className="w-full shadow-lg bg-white dark:bg-black"
+                className="w-full shadow-md bg-white dark:bg-black border border-gray-200 dark:border-gray-800"
                 role="region"
                 aria-label="Announcements"
             >
-                <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
+                <CardHeader className="pb-3 flex flex-row items-center justify-between gap-4">
                     <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                         Announcements
                     </CardTitle>
@@ -224,7 +224,7 @@ export default function AnnouncementsCard() {
                         />
                     </div>
                 </CardHeader>
-                <CardContent className="pt-0">
+                <CardContent className="pt-0 px-6 pb-6">
                     {loading ? (
                         <div
                             className="flex items-center justify-center py-4"
@@ -335,17 +335,17 @@ export default function AnnouncementsCard() {
                                         className="text-xs text-gray-500 dark:text-gray-400 text-center pt-2 border-t border-gray-200 dark:border-gray-800"
                                         role="note"
                                     >
-                                        <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                                        <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded text-xs">
                                             R
                                         </kbd>{' '}
                                         to refresh
                                         {' • '}
-                                        <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                                        <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded text-xs">
                                             B
                                         </kbd>{' '}
                                         to browse
                                         {' • '}
-                                        <kbd className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                                        <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded text-xs">
                                             N
                                         </kbd>{' '}
                                         to toggle other

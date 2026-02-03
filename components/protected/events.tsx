@@ -46,9 +46,9 @@ export function EventCard({ event }: EventCardProps) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <button
-                    className="w-full text-left p-4 rounded-lg shadow-lg
+                    className="w-full text-left p-4 rounded-lg border border-gray-200 dark:border-gray-800
                    bg-white dark:bg-black hover:bg-gray-50 dark:hover:bg-gray-900
-                   transition-colors duration-200 group"
+                   transition-colors duration-150 group"
                 >
                     <div className="flex items-center justify-between">
                         <div className="flex-1">
@@ -90,7 +90,7 @@ export function UpcomingEventsToday() {
 
     if (loading) {
         return (
-            <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+            <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     Today's Events
                 </h2>
@@ -103,7 +103,7 @@ export function UpcomingEventsToday() {
 
     if (!events || events.length === 0) {
         return (
-            <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+            <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     Today's Events
                 </h2>
@@ -115,7 +115,7 @@ export function UpcomingEventsToday() {
     }
 
     return (
-        <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+        <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Today's Events
             </h2>
@@ -141,7 +141,7 @@ export function UpcomingEventsThisWeek() {
 
     if (loading) {
         return (
-            <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+            <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     This Week's Events
                 </h2>
@@ -154,7 +154,7 @@ export function UpcomingEventsThisWeek() {
 
     if (!events || events.length === 0) {
         return (
-            <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+            <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     This Week's Events
                 </h2>
@@ -166,7 +166,7 @@ export function UpcomingEventsThisWeek() {
     }
 
     return (
-        <div className="flex flex-col gap-3 p-4 rounded-lg bg-white dark:bg-black shadow-lg">
+        <div className="flex flex-col gap-3 p-6 rounded-lg bg-white dark:bg-black shadow-md border border-gray-200 dark:border-gray-800">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 This Week's Events
             </h2>
