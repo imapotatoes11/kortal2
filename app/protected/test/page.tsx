@@ -1,12 +1,11 @@
-
-import FetchDataSteps from "@/components/tutorial/fetch-data-steps";
-import { createClient } from "@/utils/supabase/server";
-import { InfoIcon } from "lucide-react";
-import { redirect } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import QuoteCard from "@/components/quote-card";
-import Hero from "@/components/protected/hero";
-import Insert from "@/components/kalepwa/insert";
+import FetchDataSteps from '@/components/tutorial/fetch-data-steps';
+import { createClient } from '@/utils/supabase/server';
+import { InfoIcon } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import QuoteCard from '@/components/quote-card';
+import Hero from '@/components/protected/hero';
+import Insert from '@/components/kalepwa/insert';
 
 export default async function ProtectedPage() {
     const supabase = await createClient();
@@ -15,10 +14,10 @@ export default async function ProtectedPage() {
         data: { user },
     } = await supabase.auth.getUser();
 
-    const { data: quotes } = await supabase.from("quotes").select("*");
+    const { data: quotes } = await supabase.from('quotes').select('*');
 
     if (!user) {
-        return redirect("/sign-in");
+        return redirect('/sign-in');
     }
 
     return (
@@ -26,8 +25,8 @@ export default async function ProtectedPage() {
             <div className="w-full">
                 <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
                     <InfoIcon size="16" strokeWidth={2} />
-                    This is a protected page that you can only see as an authenticated
-                    user
+                    This is a protected page that you can only see as an
+                    authenticated user
                 </div>
             </div>
             <div className="w-full">

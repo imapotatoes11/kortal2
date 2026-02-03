@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 
 const PixelShiftingPage: React.FC = () => {
     // State for the uploaded image and its dimensions.
@@ -59,7 +59,7 @@ const PixelShiftingPage: React.FC = () => {
      */
     const pixelSortLine = (
         line: number[][],
-        sortOrder: "asc" | "desc",
+        sortOrder: 'asc' | 'desc',
         maxSegmentLength: number,
         rowIndex: number,
         cx: number,
@@ -91,7 +91,7 @@ const PixelShiftingPage: React.FC = () => {
                     if (processSegment) {
                         const segment = sortedLine.slice(segmentStart, i + 1);
                         const sortedSegment = segment.sort((a, b) =>
-                            sortOrder === "asc"
+                            sortOrder === 'asc'
                                 ? computeBrightness(a) - computeBrightness(b)
                                 : computeBrightness(b) - computeBrightness(a)
                         );
@@ -107,7 +107,7 @@ const PixelShiftingPage: React.FC = () => {
                     if (processSegment) {
                         const segment = sortedLine.slice(segmentStart, i);
                         const sortedSegment = segment.sort((a, b) =>
-                            sortOrder === "asc"
+                            sortOrder === 'asc'
                                 ? computeBrightness(a) - computeBrightness(b)
                                 : computeBrightness(b) - computeBrightness(a)
                         );
@@ -124,7 +124,7 @@ const PixelShiftingPage: React.FC = () => {
         if (segmentStart !== null && processSegment) {
             const segment = sortedLine.slice(segmentStart, n);
             const sortedSegment = segment.sort((a, b) =>
-                sortOrder === "asc"
+                sortOrder === 'asc'
                     ? computeBrightness(a) - computeBrightness(b)
                     : computeBrightness(b) - computeBrightness(a)
             );
@@ -149,10 +149,10 @@ const PixelShiftingPage: React.FC = () => {
         if (!originalImage) return;
 
         // Create an offscreen canvas and draw the image.
-        const canvas = document.createElement("canvas");
+        const canvas = document.createElement('canvas');
         canvas.width = originalImage.width;
         canvas.height = originalImage.height;
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.drawImage(originalImage, 0, 0);
 
@@ -164,7 +164,7 @@ const PixelShiftingPage: React.FC = () => {
         const THRESHOLD = 110;
         const MIN_SEGMENT_LENGTH = 500;
         const MAX_SEGMENT_LENGTH = 1000;
-        const sortOrder: "asc" = "asc";
+        const sortOrder: 'asc' = 'asc';
 
         // Process each row horizontally.
         for (let y = 0; y < height; y++) {
@@ -209,12 +209,12 @@ const PixelShiftingPage: React.FC = () => {
         // Draw a green circle overlay for visualization.
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-        ctx.strokeStyle = "green";
+        ctx.strokeStyle = 'green';
         ctx.lineWidth = 2;
         ctx.stroke();
 
         // Update the processed image preview.
-        const newDataUrl = canvas.toDataURL("image/png");
+        const newDataUrl = canvas.toDataURL('image/png');
         setProcessedDataUrl(newDataUrl);
     };
 
@@ -250,7 +250,9 @@ const PixelShiftingPage: React.FC = () => {
                             </label>
                             <Slider
                                 value={[centerX]}
-                                onValueChange={(val: number[]) => setCenterX(val[0])}
+                                onValueChange={(val: number[]) =>
+                                    setCenterX(val[0])
+                                }
                                 max={imgWidth}
                                 step={1}
                                 className="w-full"
@@ -262,7 +264,9 @@ const PixelShiftingPage: React.FC = () => {
                             </label>
                             <Slider
                                 value={[centerY]}
-                                onValueChange={(val: number[]) => setCenterY(val[0])}
+                                onValueChange={(val: number[]) =>
+                                    setCenterY(val[0])
+                                }
                                 max={imgHeight}
                                 step={1}
                                 className="w-full"
@@ -274,7 +278,9 @@ const PixelShiftingPage: React.FC = () => {
                             </label>
                             <Slider
                                 value={[radius]}
-                                onValueChange={(val: number[]) => setRadius(val[0])}
+                                onValueChange={(val: number[]) =>
+                                    setRadius(val[0])
+                                }
                                 max={Math.max(imgWidth, imgHeight)}
                                 step={1}
                                 className="w-full"
@@ -286,7 +292,9 @@ const PixelShiftingPage: React.FC = () => {
                         <Button onClick={processImage}>Process Image</Button>
                         {processedDataUrl && (
                             <a href={processedDataUrl} download="output.png">
-                                <Button variant="secondary">Download Processed Image</Button>
+                                <Button variant="secondary">
+                                    Download Processed Image
+                                </Button>
                             </a>
                         )}
                     </div>

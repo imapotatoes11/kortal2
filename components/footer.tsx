@@ -1,27 +1,41 @@
-'use client'
-import { Button } from "@/components/ui/button"
-import { Github } from "lucide-react"
-import Link from "next/link"
-import { signOutAction } from "@/app/actions"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip"
+'use client';
+import { Button } from '@/components/ui/button';
+import { Github } from 'lucide-react';
+import Link from 'next/link';
+import { signOutAction } from '@/app/actions';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from './ui/tooltip';
 
 export default function Footer() {
     const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" })
-    }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     return (
         <footer className="border-t py-6 dark:bg-zinc-900 w-full">
             <div className="container md:px-24 flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
                 <div className="flex flex-col items-center gap-4 px-8 md:px-0">
                     <nav className="flex flex-col items-start justify-start gap-2">
-                        <Link href="/" className="text-sm font-medium hover:underline underline-offset-4">
+                        <Link
+                            href="/"
+                            className="text-sm font-medium hover:underline underline-offset-4"
+                        >
                             Home
                         </Link>
-                        <Link href="/protected/test" className="text-sm font-medium hover:underline underline-offset-4">
+                        <Link
+                            href="/protected/test"
+                            className="text-sm font-medium hover:underline underline-offset-4"
+                        >
                             Test
                         </Link>
-                        <Link href="/protected/experiment" className="text-sm font-medium hover:underline underline-offset-4">
+                        <Link
+                            href="/protected/experiment"
+                            className="text-sm font-medium hover:underline underline-offset-4"
+                        >
                             Experiments
                         </Link>
                     </nav>
@@ -32,8 +46,16 @@ export default function Footer() {
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button variant="ghost" size="icon" onClick={scrollToTop} className="rounded-full">
-                                        ↑<span className="sr-only">Back to top</span>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={scrollToTop}
+                                        className="rounded-full"
+                                    >
+                                        ↑
+                                        <span className="sr-only">
+                                            Back to top
+                                        </span>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -48,9 +70,15 @@ export default function Footer() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="ghost" size="icon" asChild>
-                                        <Link href="https://github.com/imapotatoes11" target="_blank" rel="noopener noreferrer">
+                                        <Link
+                                            href="https://github.com/imapotatoes11"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
                                             <Github className="h-4 w-4" />
-                                            <span className="sr-only">GitHub</span>
+                                            <span className="sr-only">
+                                                GitHub
+                                            </span>
                                         </Link>
                                     </Button>
                                 </TooltipTrigger>
@@ -70,8 +98,8 @@ export default function Footer() {
                         variant="outline"
                         onClick={() => {
                             // Add your sign out logic here
-                            console.log("Sign out clicked")
-                            signOutAction()
+                            console.log('Sign out clicked');
+                            signOutAction();
                         }}
                     >
                         Sign out
@@ -79,6 +107,5 @@ export default function Footer() {
                 </div>
             </div>
         </footer>
-    )
+    );
 }
-
