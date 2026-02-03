@@ -60,16 +60,20 @@ export default async function ProtectedPage(props: {
                 </div>
 
                 {/* Desktop layout */}
-                <div className="hidden sm:flex flex-row flex-wrap gap-4 w-full sm:gap-8 justify-center items-start">
-                    <div className="flex flex-col gap-8 pt-6 max-w-[30vw]">
-                        <TodoCard />
-                        <Insert />
+                <div className="hidden sm:flex flex-col gap-8 w-full items-center pt-6">
+                    <div className="flex flex-row gap-4 w-full justify-center">
+                        <div className="flex flex-col gap-8 max-w-[30vw]">
+                            <TodoCard />
+                            <Insert />
+                        </div>
+                        <div className="flex flex-col gap-8 max-w-[30vw]">
+                            <UpcomingEventsToday />
+                            <UpcomingEventsThisWeek />
+                        </div>
                     </div>
-                    <div className="flex flex-col gap-8 pt-6">
+                    <div className="flex flex-row gap-4 w-full max-w-4xl justify-center">
                         <CurrentPeriod />
                         <NextPeriod />
-                        <UpcomingEventsToday />
-                        <UpcomingEventsThisWeek />
                     </div>
                 </div>
             </div>
