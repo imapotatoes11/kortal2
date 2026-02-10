@@ -12,13 +12,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Clock } from 'lucide-react';
 
-export const DEFAULT_PERIODS = {
-    p1: '9:00 AM-10:20 AM',
-    p2: '10:25 AM-11:40 AM',
-    p3: '12:40 PM-1:55 PM',
-    p4: '2:00 PM-3:15 PM',
-};
-
 export const SCHEDULE_TEMPLATES = {
     regular: {
         label: 'Regular',
@@ -48,6 +41,13 @@ export const SCHEDULE_TEMPLATES = {
         p3: '10:15 AM-10:45 AM',
         p4: '10:50 AM-11:20 AM',
     },
+} as const;
+
+export const DEFAULT_PERIODS = {
+    p1: SCHEDULE_TEMPLATES.regular.p1,
+    p2: SCHEDULE_TEMPLATES.regular.p2,
+    p3: SCHEDULE_TEMPLATES.regular.p3,
+    p4: SCHEDULE_TEMPLATES.regular.p4,
 };
 
 export interface ExceptionDraft {
@@ -101,7 +101,8 @@ export default function ExceptionForm({
     busy: boolean;
     submitLabel?: string;
 }) {
-    const canSubmit = draft.date_input.length > 0 && draft.reason.trim().length > 0 && !busy;
+    const canSubmit =
+        draft.date_input.length > 0 && draft.reason.trim().length > 0 && !busy;
 
     function handleEmptyToggle(checked: boolean) {
         if (checked) {
@@ -118,7 +119,9 @@ export default function ExceptionForm({
         }
     }
 
-    function applyTemplate(template: typeof SCHEDULE_TEMPLATES.regular) {
+    function applyTemplate(
+        template: (typeof SCHEDULE_TEMPLATES)[keyof typeof SCHEDULE_TEMPLATES]
+    ) {
         setDraft({
             ...draft,
             p1: template.p1,
@@ -193,13 +196,20 @@ export default function ExceptionForm({
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            {Object.entries(SCHEDULE_TEMPLATES).map(([key, template]) => (
+                            {(
+                                Object.entries(SCHEDULE_TEMPLATES) as [
+                                    keyof typeof SCHEDULE_TEMPLATES,
+                                    (typeof SCHEDULE_TEMPLATES)[keyof typeof SCHEDULE_TEMPLATES],
+                                ][]
+                            ).map(([key, template]) => (
                                 <DropdownMenuItem
                                     key={key}
-                                    onClick={() => applyTemplate(template)}
+                                    onSelect={() => applyTemplate(template)}
                                     className="cursor-pointer"
                                 >
-                                    <span className="text-sm">{template.label}</span>
+                                    <span className="text-sm">
+                                        {template.label}
+                                    </span>
                                 </DropdownMenuItem>
                             ))}
                         </DropdownMenuContent>

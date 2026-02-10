@@ -60,7 +60,9 @@ export function ScheduleExceptionsCard() {
     const [newOpen, setNewOpen] = useState(false);
     const [manageOpen, setManageOpen] = useState(false);
 
-    const [newDraft, setNewDraft] = useState<ExceptionDraft>({ ...EMPTY_DRAFT });
+    const [newDraft, setNewDraft] = useState<ExceptionDraft>({
+        ...EMPTY_DRAFT,
+    });
     const [editing, setEditing] = useState<{
         id: number;
         draft: ExceptionDraft;
@@ -199,7 +201,9 @@ export function ScheduleExceptionsCard() {
                         </DialogTrigger>
                         <DialogContent className="w-[95vw] max-w-lg">
                             <DialogHeader>
-                                <DialogTitle>Add Schedule Exception</DialogTitle>
+                                <DialogTitle>
+                                    Add Schedule Exception
+                                </DialogTitle>
                                 <DialogDescription>
                                     Create a new schedule exception for a
                                     specific date.
@@ -251,9 +255,7 @@ export function ScheduleExceptionsCard() {
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                onClick={() =>
-                                                    setEditing(null)
-                                                }
+                                                onClick={() => setEditing(null)}
                                                 disabled={busy}
                                             >
                                                 Done
@@ -315,9 +317,7 @@ export function ScheduleExceptionsCard() {
                                                                         exc.empty
                                                                             ? 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
                                                                             : 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300',
-                                                                    ].join(
-                                                                        ' '
-                                                                    )}
+                                                                    ].join(' ')}
                                                                 >
                                                                     {exc.empty
                                                                         ? 'Day Off'
