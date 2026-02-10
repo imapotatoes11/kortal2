@@ -17,6 +17,7 @@ import MessageHandler from './message-handler';
 import { TodoCard } from '@/components/protected/todo';
 import { LightRays } from '@/components/magicui/light-rays';
 import AnnouncementsCard from '@/components/protected/announcements-card';
+import { ScheduleExceptionsCard } from '@/components/protected/schedule-exceptions';
 
 export default async function ProtectedPage(props: {
     searchParams: Promise<Message>;
@@ -53,6 +54,7 @@ export default async function ProtectedPage(props: {
                 <div className="flex flex-col w-full items-center gap-4 sm:hidden">
                     <TodoCard />
                     <Insert />
+                    <ScheduleExceptionsCard />
                     <CurrentPeriod />
                     <NextPeriod />
                     <UpcomingEventsToday />
@@ -64,6 +66,7 @@ export default async function ProtectedPage(props: {
                     <div className="flex flex-col gap-8 pt-6 max-w-[30vw]">
                         <TodoCard />
                         <Insert />
+                        <ScheduleExceptionsCard />
                     </div>
                     <div className="flex flex-col gap-8 pt-6">
                         <CurrentPeriod />
