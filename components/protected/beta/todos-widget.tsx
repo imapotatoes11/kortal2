@@ -9,14 +9,23 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusIcon } from 'lucide-react';
+import { PlusIcon, EllipsisIcon } from 'lucide-react';
 import AddTodoForm from '@/components/protected/todo/AddTodoForm';
-import { normalizeTodoForEditing } from '@/components/protected/todo/utils';
-import type { TodoDraft } from '@/components/protected/todo/utils';
+import EditTodoForm from '@/components/protected/todo/EditTodoForm';
+import {
+    normalizeTodoForEditing,
+    clampPriority,
+    formatPriorityText,
+    priorityClassName,
+    formatShortDue,
+} from '@/components/protected/todo/utils';
+import type { TodoDraft, TodoEditDraft } from '@/components/protected/todo/utils';
+import { useToast } from './toast-context';
 
 const PRIORITY_DOT: Record<number, string> = {
     3: 'bg-red-500',
@@ -36,10 +45,13 @@ function formatDue(date: Date): string {
 }
 
 export default function TodosWidget() {
+    const { toast } = useToast();
     const [todos, setTodos] = useState<Todo[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
+    const [manageOpen, setManageOpen] = useState(false);
+    const [editing, setEditing] = useState<TodoEditDraft | null>(null);
 
     async function refresh() {
         setLoading(true);
@@ -60,8 +72,8 @@ export default function TodosWidget() {
         [todos]
     );
 
-    const completedCount = useMemo(
-        () => (todos || []).filter((t) => t.completed).length,
+    const completed = useMemo(
+        () => (todos || []).filter((t) => t.completed),
         [todos]
     );
 
@@ -69,7 +81,7 @@ export default function TodosWidget() {
         setBusy(true);
         try {
             const t = normalizeTodoForEditing(todo);
-            await updateTodo(
+            const ok = await updateTodo(
                 t.id,
                 t.title,
                 t.description,
@@ -77,6 +89,13 @@ export default function TodosWidget() {
                 t.priority,
                 nextCompleted
             );
+            if (ok)
+                toast(
+                    nextCompleted
+                        ? 'Todo completed'
+                        : 'Todo marked incomplete',
+                    'success'
+                );
             await refresh();
         } finally {
             setBusy(false);
@@ -92,7 +111,11 @@ export default function TodosWidget() {
                 draft.due,
                 draft.priority
             );
-            if (!ok) return false;
+            if (!ok) {
+                toast('Failed to create todo', 'error');
+                return false;
+            }
+            toast('Todo created', 'success');
             await refresh();
             setAddOpen(false);
             return true;
@@ -104,7 +127,71 @@ export default function TodosWidget() {
     async function handleDelete(id: number) {
         setBusy(true);
         try {
-            await deleteTodo(id);
+            const ok = await deleteTodo(id);
+            if (ok) toast('Todo deleted', 'success');
+            else toast('Failed to delete todo', 'error');
+            await refresh();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function startEdit(todo: Todo) {
+        setEditing(normalizeTodoForEditing(todo));
+        if (!manageOpen) setManageOpen(true);
+    }
+
+    async function saveEdit() {
+        if (!editing) return;
+        setBusy(true);
+        try {
+            const ok = await updateTodo(
+                editing.id,
+                editing.title.trim(),
+                editing.description.trim(),
+                editing.due,
+                editing.priority,
+                editing.completed
+            );
+            if (ok) toast('Todo updated', 'success');
+            else toast('Failed to update todo', 'error');
+            setEditing(null);
+            await refresh();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function handleDeleteCompleted() {
+        if (!completed.length) return;
+        setBusy(true);
+        try {
+            for (const todo of completed) {
+                await deleteTodo(todo.id);
+            }
+            toast(`Deleted ${completed.length} completed`, 'success');
+            await refresh();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function handleUncompleteAll() {
+        if (!completed.length) return;
+        setBusy(true);
+        try {
+            for (const todo of completed) {
+                const t = normalizeTodoForEditing(todo);
+                await updateTodo(
+                    t.id,
+                    t.title,
+                    t.description,
+                    t.due,
+                    t.priority,
+                    false
+                );
+            }
+            toast('Uncompleted all', 'success');
             await refresh();
         } finally {
             setBusy(false);
@@ -124,22 +211,208 @@ export default function TodosWidget() {
                         </span>
                     )}
                 </div>
-                <Dialog open={addOpen} onOpenChange={setAddOpen}>
-                    <DialogTrigger asChild>
-                        <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
-                            <PlusIcon size={14} />
-                        </button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>New Todo</DialogTitle>
-                            <DialogDescription>
-                                Add a new todo item.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <AddTodoForm onCreate={handleCreate} busy={busy} />
-                    </DialogContent>
-                </Dialog>
+                <div className="flex items-center gap-0.5">
+                    <Dialog open={addOpen} onOpenChange={setAddOpen}>
+                        <DialogTrigger asChild>
+                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                                <PlusIcon size={14} />
+                            </button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>New Todo</DialogTitle>
+                                <DialogDescription>
+                                    Add a new todo item.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <AddTodoForm
+                                onCreate={handleCreate}
+                                busy={busy}
+                            />
+                        </DialogContent>
+                    </Dialog>
+
+                    <Dialog
+                        open={manageOpen}
+                        onOpenChange={(open) => {
+                            setManageOpen(open);
+                            if (!open) setEditing(null);
+                        }}
+                    >
+                        <DialogTrigger asChild>
+                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                                <EllipsisIcon size={14} />
+                            </button>
+                        </DialogTrigger>
+                        <DialogContent className="w-[95vw] max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
+                            <DialogHeader>
+                                <DialogTitle>Manage Todos</DialogTitle>
+                                <DialogDescription>
+                                    Edit, delete, or manage completed items.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <div className="flex-1 overflow-hidden space-y-4">
+                                {editing && (
+                                    <div>
+                                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+                                            Editing
+                                        </p>
+                                        <EditTodoForm
+                                            draft={editing}
+                                            setDraft={setEditing}
+                                            onSave={saveEdit}
+                                            onCancel={() => setEditing(null)}
+                                            busy={busy}
+                                        />
+                                    </div>
+                                )}
+
+                                <div className="overflow-y-auto space-y-2 max-h-[50vh] pr-1">
+                                    {(todos || []).length === 0 ? (
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+                                            No todos yet.
+                                        </p>
+                                    ) : (
+                                        (todos || []).map((todo) => {
+                                            const pr = clampPriority(
+                                                Number(todo.priority ?? 2)
+                                            );
+                                            return (
+                                                <div
+                                                    key={todo.id}
+                                                    className="rounded-lg border border-gray-200 dark:border-gray-800 p-3"
+                                                >
+                                                    <div className="flex items-start gap-3">
+                                                        <Checkbox
+                                                            checked={Boolean(
+                                                                todo.completed
+                                                            )}
+                                                            onCheckedChange={(
+                                                                v
+                                                            ) =>
+                                                                handleToggle(
+                                                                    todo,
+                                                                    Boolean(v)
+                                                                )
+                                                            }
+                                                            className="mt-1"
+                                                        />
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex items-center gap-2">
+                                                                <p
+                                                                    className={[
+                                                                        'font-medium text-sm',
+                                                                        todo.completed
+                                                                            ? 'line-through opacity-70'
+                                                                            : '',
+                                                                    ].join(
+                                                                        ' '
+                                                                    )}
+                                                                >
+                                                                    {
+                                                                        todo.title
+                                                                    }
+                                                                </p>
+                                                                <span
+                                                                    className={[
+                                                                        'text-xs font-medium',
+                                                                        priorityClassName(
+                                                                            pr
+                                                                        ),
+                                                                    ].join(
+                                                                        ' '
+                                                                    )}
+                                                                    title={`Priority ${pr} (${formatPriorityText(pr)})`}
+                                                                >
+                                                                    {pr}
+                                                                </span>
+                                                            </div>
+                                                            {todo.description && (
+                                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                                                                    {
+                                                                        todo.description
+                                                                    }
+                                                                </p>
+                                                            )}
+                                                            {todo.due && (
+                                                                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                                                                    Due{' '}
+                                                                    {formatShortDue(
+                                                                        new Date(
+                                                                            todo.due
+                                                                        )
+                                                                    )}
+                                                                </p>
+                                                            )}
+                                                            <div className="mt-2 flex items-center gap-2">
+                                                                <Button
+                                                                    variant="secondary"
+                                                                    size="sm"
+                                                                    className="h-7 text-xs"
+                                                                    onClick={() =>
+                                                                        startEdit(
+                                                                            todo
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        busy
+                                                                    }
+                                                                >
+                                                                    Edit
+                                                                </Button>
+                                                                <Button
+                                                                    variant="destructive"
+                                                                    size="sm"
+                                                                    className="h-7 text-xs"
+                                                                    onClick={() =>
+                                                                        handleDelete(
+                                                                            todo.id
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        busy
+                                                                    }
+                                                                >
+                                                                    Delete
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+
+                            <DialogFooter className="flex-row gap-2 sm:justify-between">
+                                <div className="flex gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={handleUncompleteAll}
+                                        disabled={
+                                            busy || completed.length === 0
+                                        }
+                                    >
+                                        Uncomplete all
+                                    </Button>
+                                    <Button
+                                        variant="destructive"
+                                        size="sm"
+                                        onClick={handleDeleteCompleted}
+                                        disabled={
+                                            busy || completed.length === 0
+                                        }
+                                    >
+                                        Delete completed ({completed.length})
+                                    </Button>
+                                </div>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </div>
             </div>
 
             {loading ? (
@@ -153,14 +426,17 @@ export default function TodosWidget() {
                 </div>
             ) : incomplete.length === 0 ? (
                 <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
-                    {completedCount > 0
-                        ? `All caught up. ${completedCount} completed.`
+                    {completed.length > 0
+                        ? `All caught up. ${completed.length} completed.`
                         : 'No todos yet.'}
                 </p>
             ) : (
                 <div className="flex flex-col gap-1 max-h-[320px] overflow-y-auto">
                     {incomplete.map((todo) => {
-                        const pr = Math.min(Math.max(Number(todo.priority ?? 2), 1), 3);
+                        const pr = Math.min(
+                            Math.max(Number(todo.priority ?? 2), 1),
+                            3
+                        );
                         return (
                             <div
                                 key={todo.id}
@@ -179,7 +455,8 @@ export default function TodosWidget() {
                                         <span
                                             className={[
                                                 'h-1.5 w-1.5 rounded-full shrink-0',
-                                                PRIORITY_DOT[pr] || PRIORITY_DOT[2],
+                                                PRIORITY_DOT[pr] ||
+                                                    PRIORITY_DOT[2],
                                             ].join(' ')}
                                         />
                                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -190,11 +467,13 @@ export default function TodosWidget() {
                                         <span
                                             className={[
                                                 'text-[11px] font-mono tabular-nums ml-3',
-                                                formatDue(new Date(todo.due)) ===
-                                                    'Overdue'
+                                                formatDue(
+                                                    new Date(todo.due)
+                                                ) === 'Overdue'
                                                     ? 'text-red-500'
-                                                    : formatDue(new Date(todo.due)) ===
-                                                        'Today'
+                                                    : formatDue(
+                                                            new Date(todo.due)
+                                                        ) === 'Today'
                                                       ? 'text-blue-500'
                                                       : 'text-gray-400 dark:text-gray-500',
                                             ].join(' ')}
@@ -203,6 +482,12 @@ export default function TodosWidget() {
                                         </span>
                                     )}
                                 </div>
+                                <button
+                                    onClick={() => startEdit(todo)}
+                                    className="opacity-0 group-hover:opacity-100 text-[11px] text-gray-400 hover:text-blue-500 transition-all duration-150 shrink-0 px-1"
+                                >
+                                    edit
+                                </button>
                                 <button
                                     onClick={() => handleDelete(todo.id)}
                                     disabled={busy}
@@ -216,9 +501,9 @@ export default function TodosWidget() {
                 </div>
             )}
 
-            {!loading && completedCount > 0 && incomplete.length > 0 && (
+            {!loading && completed.length > 0 && incomplete.length > 0 && (
                 <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-                    {completedCount} completed
+                    {completed.length} completed
                 </p>
             )}
         </div>

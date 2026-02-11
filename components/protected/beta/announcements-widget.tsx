@@ -1,8 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { RefreshCwIcon, ListIcon } from 'lucide-react';
 import AnnouncementDetailDialog from '@/components/protected/announcement-detail-dialog';
+import BrowseAnnouncementsDialog from '@/components/protected/browse-announcements-dialog';
+import { useToast } from './toast-context';
 
 interface Announcement {
     id: string;
@@ -34,36 +37,54 @@ function formatDate(value?: string | null): string {
 }
 
 export default function AnnouncementsWidget() {
+    const { toast } = useToast();
     const [relevant, setRelevant] = useState<Announcement[]>([]);
     const [nonRelevant, setNonRelevant] = useState<Announcement[]>([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [showAll, setShowAll] = useState(false);
     const [selected, setSelected] = useState<Announcement | null>(null);
     const [detailOpen, setDetailOpen] = useState(false);
+    const [browseOpen, setBrowseOpen] = useState(false);
 
-    useEffect(() => {
-        fetch(`${getBackendUrl()}/api/announcements/get`, {
+    const fetchAnnouncements = useCallback(async () => {
+        const res = await fetch(`${getBackendUrl()}/api/announcements/get`, {
             cache: 'no-store',
             headers: { accept: 'application/json' },
-        })
-            .then((res) => {
-                if (!res.ok) throw new Error('Failed to fetch');
-                return res.json();
-            })
-            .then((data) => {
-                setRelevant(data.relevant || []);
-                setNonRelevant(data.non_relevant || []);
-            })
+        });
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+        setRelevant(data.relevant || []);
+        setNonRelevant(data.non_relevant || []);
+    }, []);
+
+    useEffect(() => {
+        fetchAnnouncements()
             .catch(() => {
                 setRelevant([]);
                 setNonRelevant([]);
             })
             .finally(() => setLoading(false));
-    }, []);
+    }, [fetchAnnouncements]);
 
-    const displayed = showAll
-        ? [...relevant, ...nonRelevant]
-        : relevant;
+    async function handleRefresh() {
+        setRefreshing(true);
+        try {
+            await fetchAnnouncements();
+            toast('Announcements refreshed', 'info');
+        } catch {
+            toast('Failed to refresh', 'error');
+        } finally {
+            setRefreshing(false);
+        }
+    }
+
+    function handleBrowseClick(ann: Announcement) {
+        setSelected(ann);
+        setDetailOpen(true);
+    }
+
+    const displayed = showAll ? [...relevant, ...nonRelevant] : relevant;
 
     return (
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
@@ -78,14 +99,36 @@ export default function AnnouncementsWidget() {
                         </span>
                     )}
                 </div>
-                {nonRelevant.length > 0 && (
+                <div className="flex items-center gap-0.5">
+                    {nonRelevant.length > 0 && (
+                        <button
+                            onClick={() => setShowAll(!showAll)}
+                            className="text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-150 px-1"
+                        >
+                            {showAll
+                                ? 'Urgent'
+                                : `All (${relevant.length + nonRelevant.length})`}
+                        </button>
+                    )}
                     <button
-                        onClick={() => setShowAll(!showAll)}
-                        className="text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-150"
+                        onClick={() => setBrowseOpen(true)}
+                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
+                        title="Browse all"
                     >
-                        {showAll ? 'Show urgent' : `All (${relevant.length + nonRelevant.length})`}
+                        <ListIcon size={14} />
                     </button>
-                )}
+                    <button
+                        onClick={handleRefresh}
+                        disabled={refreshing}
+                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150 disabled:opacity-50"
+                        title="Refresh"
+                    >
+                        <RefreshCwIcon
+                            size={14}
+                            className={refreshing ? 'animate-spin' : ''}
+                        />
+                    </button>
+                </div>
             </div>
 
             {loading ? (
@@ -124,7 +167,9 @@ export default function AnnouncementsWidget() {
                                         {formatDate(ann.published_at)}
                                     </span>
                                     <Badge
-                                        variant={isAdmin ? 'outline' : 'secondary'}
+                                        variant={
+                                            isAdmin ? 'outline' : 'secondary'
+                                        }
                                         className={[
                                             'text-[10px] py-0 px-1.5 h-4',
                                             isAdmin
@@ -150,6 +195,12 @@ export default function AnnouncementsWidget() {
                 announcement={selected}
                 open={detailOpen}
                 onOpenChange={setDetailOpen}
+            />
+
+            <BrowseAnnouncementsDialog
+                open={browseOpen}
+                onOpenChange={setBrowseOpen}
+                onAnnouncementClick={handleBrowseClick}
             />
         </div>
     );

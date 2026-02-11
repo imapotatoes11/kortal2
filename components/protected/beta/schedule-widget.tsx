@@ -7,6 +7,15 @@ import {
     type ScheduleResponse,
 } from '@/lib/kalepwa/fallbackSchedule';
 import axios from 'axios';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon } from 'lucide-react';
 
 const PERIOD_FIELDS: (keyof Period)[] = [
     'period',
@@ -76,6 +85,20 @@ function parseTimeToMinutes(timeStr: string, isPm: boolean): number {
     return hour * 60 + minute;
 }
 
+function addDays(date: Date, days: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+function formatDateDisplay(date: Date): string {
+    return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    });
+}
+
 export default function ScheduleWidget() {
     const [data, setData] = useState<ScheduleResponse>(() => {
         const today = new Date();
@@ -90,6 +113,14 @@ export default function ScheduleWidget() {
     const [secondsUntilNext, setSecondsUntilNext] = useState<number | null>(
         null
     );
+
+    const [fullOpen, setFullOpen] = useState(false);
+    const [browseDate, setBrowseDate] = useState<Date>(new Date());
+    const [browseData, setBrowseData] = useState<ScheduleResponse | null>(
+        null
+    );
+    const [browseLoading, setBrowseLoading] = useState(false);
+    const browseIdRef = useRef(0);
 
     useEffect(() => {
         const dateStr = getFormattedDate(new Date());
@@ -137,7 +168,8 @@ export default function ScheduleWidget() {
 
                 if (nowMinutes >= startMin && nowMinutes <= endMin) {
                     foundCurrent = period;
-                    foundProgress = (nowMinutes - startMin) / (endMin - startMin);
+                    foundProgress =
+                        (nowMinutes - startMin) / (endMin - startMin);
                 }
 
                 const startSec = startMin * 60;
@@ -150,15 +182,48 @@ export default function ScheduleWidget() {
             setCurrentPeriod(foundCurrent);
             setPeriodProgress(foundProgress);
             setNextPeriod(foundNext);
-            setSecondsUntilNext(
-                foundNext ? nextStart - nowTimestamp : null
-            );
+            setSecondsUntilNext(foundNext ? nextStart - nowTimestamp : null);
         };
 
         compute();
         const timer = setInterval(compute, 1000);
         return () => clearInterval(timer);
     }, [data]);
+
+    function fetchBrowseSchedule(date: Date) {
+        const dateStr = getFormattedDate(date);
+        const fallback = getFallbackScheduleForDate(dateStr);
+        setBrowseData(fallback);
+        setBrowseLoading(true);
+
+        const reqId = ++browseIdRef.current;
+        const url = `https://kaleflake.vercel.app/schedule/get/${dateStr}`;
+        axios
+            .get(url, { timeout: 5000 })
+            .then((res) => {
+                if (reqId !== browseIdRef.current) return;
+                const normalized = normalizeScheduleResponse(res.data);
+                if (normalized && !schedulesMatch(normalized, fallback)) {
+                    setBrowseData(normalized);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (reqId === browseIdRef.current) setBrowseLoading(false);
+            });
+    }
+
+    function handleOpenFull() {
+        setBrowseDate(new Date());
+        fetchBrowseSchedule(new Date());
+        setFullOpen(true);
+    }
+
+    function handleDateNav(offset: number) {
+        const next = addDays(browseDate, offset);
+        setBrowseDate(next);
+        fetchBrowseSchedule(next);
+    }
 
     const formatCountdown = (seconds: number) => {
         const h = Math.floor(seconds / 3600);
@@ -188,80 +253,203 @@ export default function ScheduleWidget() {
     }
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <WidgetCard
-                label="Current Period"
-                badge={
-                    currentPeriod
-                        ? `${Math.round(periodProgress * 100)}%`
-                        : undefined
-                }
-            >
-                {currentPeriod ? (
-                    <div>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                                {currentPeriod.name || currentPeriod.course}
-                            </span>
-                            <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
-                                P{currentPeriod.period}
-                            </span>
+        <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <WidgetCard
+                    label="Current Period"
+                    badge={
+                        currentPeriod
+                            ? `${Math.round(periodProgress * 100)}%`
+                            : undefined
+                    }
+                >
+                    {currentPeriod ? (
+                        <div>
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+                                    {currentPeriod.name ||
+                                        currentPeriod.course}
+                                </span>
+                                <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
+                                    P{currentPeriod.period}
+                                </span>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                {currentPeriod.teacher} · Rm{' '}
+                                {currentPeriod.room}
+                            </p>
+                            <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                                {currentPeriod.time1} – {currentPeriod.time2}
+                            </p>
+                            <div className="mt-3 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                                <div
+                                    className="h-full rounded-full bg-blue-500 transition-all duration-1000"
+                                    style={{
+                                        width: `${Math.round(periodProgress * 100)}%`,
+                                    }}
+                                />
+                            </div>
                         </div>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            {currentPeriod.teacher} · Rm {currentPeriod.room}
+                    ) : (
+                        <p className="text-sm text-gray-400 dark:text-gray-500">
+                            No active period
                         </p>
-                        <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
-                            {currentPeriod.time1} – {currentPeriod.time2}
-                        </p>
-                        <div className="mt-3 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                            <div
-                                className="h-full rounded-full bg-blue-500 transition-all duration-1000"
-                                style={{
-                                    width: `${Math.round(periodProgress * 100)}%`,
-                                }}
-                            />
-                        </div>
-                    </div>
-                ) : (
-                    <p className="text-sm text-gray-400 dark:text-gray-500">
-                        No active period
-                    </p>
-                )}
-            </WidgetCard>
+                    )}
+                </WidgetCard>
 
-            <WidgetCard
-                label="Next Period"
-                badge={
-                    secondsUntilNext !== null
-                        ? formatCountdown(secondsUntilNext)
-                        : undefined
-                }
-                badgeMono
-            >
-                {nextPeriod ? (
-                    <div>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                                {nextPeriod.name || nextPeriod.course}
-                            </span>
-                            <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
-                                P{nextPeriod.period}
-                            </span>
+                <WidgetCard
+                    label="Next Period"
+                    badge={
+                        secondsUntilNext !== null
+                            ? formatCountdown(secondsUntilNext)
+                            : undefined
+                    }
+                    badgeMono
+                    action={
+                        <button
+                            onClick={handleOpenFull}
+                            className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
+                            title="View full schedule"
+                        >
+                            <ExpandIcon size={12} />
+                        </button>
+                    }
+                >
+                    {nextPeriod ? (
+                        <div>
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+                                    {nextPeriod.name || nextPeriod.course}
+                                </span>
+                                <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
+                                    P{nextPeriod.period}
+                                </span>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                {nextPeriod.teacher} · Rm {nextPeriod.room}
+                            </p>
+                            <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                                {nextPeriod.time1} – {nextPeriod.time2}
+                            </p>
                         </div>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            {nextPeriod.teacher} · Rm {nextPeriod.room}
+                    ) : (
+                        <p className="text-sm text-gray-400 dark:text-gray-500">
+                            No more periods today
                         </p>
-                        <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
-                            {nextPeriod.time1} – {nextPeriod.time2}
-                        </p>
+                    )}
+                </WidgetCard>
+            </div>
+
+            <Dialog open={fullOpen} onOpenChange={setFullOpen}>
+                <DialogContent className="w-[95vw] max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Full Schedule</DialogTitle>
+                        <DialogDescription>
+                            View the complete schedule for any day.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="flex items-center justify-between mb-4">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDateNav(-1)}
+                        >
+                            <ChevronLeftIcon size={16} />
+                        </Button>
+                        <span className="text-sm font-medium">
+                            {formatDateDisplay(browseDate)}
+                        </span>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDateNav(1)}
+                        >
+                            <ChevronRightIcon size={16} />
+                        </Button>
                     </div>
-                ) : (
-                    <p className="text-sm text-gray-400 dark:text-gray-500">
-                        No more periods today
-                    </p>
-                )}
-            </WidgetCard>
-        </div>
+
+                    {browseLoading && !browseData ? (
+                        <div className="space-y-3">
+                            {[1, 2, 3, 4].map((i) => (
+                                <div
+                                    key={i}
+                                    className="animate-pulse h-16 rounded bg-gray-100 dark:bg-gray-800"
+                                />
+                            ))}
+                        </div>
+                    ) : browseData && browseData.periods.length > 0 ? (
+                        <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                            {browseData.periods.map((period) => {
+                                const isNoSchool = period.name === 'NO SCHOOL';
+                                if (isNoSchool) {
+                                    return (
+                                        <div
+                                            key={period.period}
+                                            className="rounded-lg border border-gray-200 dark:border-gray-800 p-4"
+                                        >
+                                            <p className="font-semibold">
+                                                NO SCHOOL
+                                            </p>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                {period.teacher}
+                                            </p>
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <div
+                                        key={period.period}
+                                        className="rounded-lg border border-gray-200 dark:border-gray-800 p-3 flex items-start justify-between gap-4"
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
+                                                    P{period.period}
+                                                </span>
+                                                <span className="font-semibold text-sm">
+                                                    {period.name ||
+                                                        period.course}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                                {period.teacher} · Rm{' '}
+                                                {period.room}
+                                            </p>
+                                            <p className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-0.5">
+                                                {period.course.toUpperCase()}
+                                            </p>
+                                        </div>
+                                        <span className="text-xs font-mono tabular-nums text-gray-500 dark:text-gray-400 shrink-0 text-right">
+                                            {period.time1}
+                                            <br />
+                                            {period.time2}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+                            No schedule data available for this date.
+                        </p>
+                    )}
+
+                    <div className="flex justify-center pt-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                                setBrowseDate(new Date());
+                                fetchBrowseSchedule(new Date());
+                            }}
+                        >
+                            Today
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }
 
@@ -269,11 +457,13 @@ function WidgetCard({
     label,
     badge,
     badgeMono,
+    action,
     children,
 }: {
     label: string;
     badge?: string;
     badgeMono?: boolean;
+    action?: React.ReactNode;
     children: React.ReactNode;
 }) {
     return (
@@ -282,16 +472,21 @@ function WidgetCard({
                 <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     {label}
                 </span>
-                {badge && (
-                    <span
-                        className={[
-                            'text-[11px] text-gray-400 dark:text-gray-500',
-                            badgeMono ? 'font-mono tabular-nums' : 'font-medium',
-                        ].join(' ')}
-                    >
-                        {badge}
-                    </span>
-                )}
+                <div className="flex items-center gap-1">
+                    {badge && (
+                        <span
+                            className={[
+                                'text-[11px] text-gray-400 dark:text-gray-500',
+                                badgeMono
+                                    ? 'font-mono tabular-nums'
+                                    : 'font-medium',
+                            ].join(' ')}
+                        >
+                            {badge}
+                        </span>
+                    )}
+                    {action}
+                </div>
             </div>
             {children}
         </div>
