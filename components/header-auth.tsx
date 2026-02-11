@@ -76,6 +76,9 @@ export default async function AuthButton() {
             })()}
             , {profile?.display_name}!
             <div className="flex items-center gap-2">
+                <Button asChild variant="outline">
+                    <Link href="/protected/beta">Beta Dashboard</Link>
+                </Button>
                 {/* <Button variant="default">
           New Event
         </Button> */}
