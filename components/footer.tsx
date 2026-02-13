@@ -27,6 +27,12 @@ export default function Footer() {
                             Home
                         </Link>
                         <Link
+                            href="/protected/beta"
+                            className="text-sm font-medium hover:underline underline-offset-4"
+                        >
+                            Beta
+                        </Link>
+                        <Link
                             href="/protected/test"
                             className="text-sm font-medium hover:underline underline-offset-4"
                         >
