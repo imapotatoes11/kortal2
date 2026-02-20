@@ -20,16 +20,10 @@ import AnnouncementsCard from '@/components/protected/announcements-card';
 import { ScheduleExceptionsCard } from '@/components/protected/schedule-exceptions';
 
 export default async function ProtectedPage(props: {
-    searchParams: Promise<Message>;
+    searchParams: Promise<Message & { legacy?: string }>;
 }) {
     const supabase = await createClient();
     const searchParams = await props.searchParams;
-    const hasMessage =
-        'success' in searchParams ||
-        'error' in searchParams ||
-        'message' in searchParams ||
-        'deleted' in searchParams ||
-        'updated' in searchParams;
 
     const {
         data: { user },
@@ -38,6 +32,18 @@ export default async function ProtectedPage(props: {
     if (!user) {
         return redirect('/sign-in');
     }
+
+    // Redirect to v2 dashboard unless ?legacy flag is present
+    if (!('legacy' in searchParams)) {
+        return redirect('/protected/v2');
+    }
+
+    const hasMessage =
+        'success' in searchParams ||
+        'error' in searchParams ||
+        'message' in searchParams ||
+        'deleted' in searchParams ||
+        'updated' in searchParams;
 
     return (
         <div className="flex-1 w-full flex flex-col gap-12">
