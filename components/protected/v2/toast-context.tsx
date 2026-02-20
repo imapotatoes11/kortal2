@@ -5,6 +5,7 @@ import {
     useContext,
     useState,
     useCallback,
+    useEffect,
     useRef,
     type ReactNode,
 } from 'react';
@@ -28,14 +29,24 @@ export function useToast() {
 export function ToastProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
     const nextIdRef = useRef(0);
+    const timeoutIdsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+    useEffect(() => {
+        const ids = timeoutIdsRef.current;
+        return () => {
+            ids.forEach(clearTimeout);
+        };
+    }, []);
 
     const toast = useCallback(
         (message: string, type: Toast['type'] = 'success') => {
             const id = ++nextIdRef.current;
             setToasts((prev) => [...prev, { id, message, type }]);
-            setTimeout(() => {
+            const timeoutId = setTimeout(() => {
                 setToasts((prev) => prev.filter((t) => t.id !== id));
+                timeoutIdsRef.current.delete(timeoutId);
             }, 3000);
+            timeoutIdsRef.current.add(timeoutId);
         },
         []
     );
