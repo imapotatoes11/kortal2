@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Event,
     getUpcomingEventsToday,
@@ -81,12 +81,12 @@ export function UpcomingEventsToday() {
     const [events, setEvents] = useState<Event[] | null>(null);
     const [loading, setLoading] = useState(true);
 
-    useState(() => {
+    useEffect(() => {
         getUpcomingEventsToday().then((data) => {
             setEvents(data || []);
             setLoading(false);
         });
-    });
+    }, []);
 
     if (loading) {
         return (
@@ -132,12 +132,12 @@ export function UpcomingEventsThisWeek() {
     const [events, setEvents] = useState<Event[] | null>(null);
     const [loading, setLoading] = useState(true);
 
-    useState(() => {
+    useEffect(() => {
         getUpcomingEventsThisWeek().then((data) => {
             setEvents(data || []);
             setLoading(false);
         });
-    });
+    }, []);
 
     if (loading) {
         return (
