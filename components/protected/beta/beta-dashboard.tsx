@@ -11,15 +11,17 @@ import ExceptionsWidget from './exceptions-widget';
 export default function BetaDashboard() {
     return (
         <ToastProvider>
-            <div className="flex flex-col gap-6 pb-12">
+            <div className="flex flex-col gap-6 pb-16">
                 <StatusHeader />
                 <ScheduleWidget />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 items-start">
                     <TodosWidget />
-                    <EventsWidget />
-                    <AnnouncementsWidget />
-                    <ExceptionsWidget />
+                    <div className="flex flex-col gap-4">
+                        <EventsWidget />
+                        <AnnouncementsWidget />
+                    </div>
                 </div>
+                <ExceptionsWidget />
             </div>
         </ToastProvider>
     );

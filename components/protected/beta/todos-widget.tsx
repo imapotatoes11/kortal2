@@ -14,7 +14,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { PlusIcon, EllipsisIcon } from 'lucide-react';
+import { PlusIcon, EllipsisIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 import AddTodoForm from '@/components/protected/todo/AddTodoForm';
 import EditTodoForm from '@/components/protected/todo/EditTodoForm';
 import {
@@ -24,12 +24,15 @@ import {
     priorityClassName,
     formatShortDue,
 } from '@/components/protected/todo/utils';
-import type { TodoDraft, TodoEditDraft } from '@/components/protected/todo/utils';
+import type {
+    TodoDraft,
+    TodoEditDraft,
+} from '@/components/protected/todo/utils';
 import { useToast } from './toast-context';
 
 const PRIORITY_DOT: Record<number, string> = {
     3: 'bg-red-500',
-    2: 'bg-yellow-500',
+    2: 'bg-amber-400',
     1: 'bg-gray-300 dark:bg-gray-600',
 };
 
@@ -91,9 +94,7 @@ export default function TodosWidget() {
             );
             if (ok)
                 toast(
-                    nextCompleted
-                        ? 'Todo completed'
-                        : 'Todo marked incomplete',
+                    nextCompleted ? 'Todo completed' : 'Todo marked incomplete',
                     'success'
                 );
             await refresh();
@@ -199,10 +200,10 @@ export default function TodosWidget() {
     }
 
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
+        <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
                         Todos
                     </span>
                     {!loading && incomplete.length > 0 && (
@@ -214,7 +215,7 @@ export default function TodosWidget() {
                 <div className="flex items-center gap-0.5">
                     <Dialog open={addOpen} onOpenChange={setAddOpen}>
                         <DialogTrigger asChild>
-                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                            <button className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
                                 <PlusIcon size={14} />
                             </button>
                         </DialogTrigger>
@@ -225,10 +226,7 @@ export default function TodosWidget() {
                                     Add a new todo item.
                                 </DialogDescription>
                             </DialogHeader>
-                            <AddTodoForm
-                                onCreate={handleCreate}
-                                busy={busy}
-                            />
+                            <AddTodoForm onCreate={handleCreate} busy={busy} />
                         </DialogContent>
                     </Dialog>
 
@@ -240,7 +238,7 @@ export default function TodosWidget() {
                         }}
                     >
                         <DialogTrigger asChild>
-                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                            <button className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
                                 <EllipsisIcon size={14} />
                             </button>
                         </DialogTrigger>
@@ -306,13 +304,9 @@ export default function TodosWidget() {
                                                                         todo.completed
                                                                             ? 'line-through opacity-70'
                                                                             : '',
-                                                                    ].join(
-                                                                        ' '
-                                                                    )}
+                                                                    ].join(' ')}
                                                                 >
-                                                                    {
-                                                                        todo.title
-                                                                    }
+                                                                    {todo.title}
                                                                 </p>
                                                                 <span
                                                                     className={[
@@ -320,9 +314,7 @@ export default function TodosWidget() {
                                                                         priorityClassName(
                                                                             pr
                                                                         ),
-                                                                    ].join(
-                                                                        ' '
-                                                                    )}
+                                                                    ].join(' ')}
                                                                     title={`Priority ${pr} (${formatPriorityText(pr)})`}
                                                                 >
                                                                     {pr}
@@ -420,7 +412,7 @@ export default function TodosWidget() {
                     {[1, 2, 3].map((i) => (
                         <div
                             key={i}
-                            className="animate-pulse h-8 rounded bg-gray-100 dark:bg-gray-800"
+                            className="animate-pulse h-8 rounded-md bg-gray-100 dark:bg-gray-800"
                         />
                     ))}
                 </div>
@@ -431,16 +423,26 @@ export default function TodosWidget() {
                         : 'No todos yet.'}
                 </p>
             ) : (
-                <div className="flex flex-col gap-1 max-h-[320px] overflow-y-auto">
+                <div className="flex flex-col gap-0.5 max-h-[420px] overflow-y-auto">
                     {incomplete.map((todo) => {
                         const pr = Math.min(
                             Math.max(Number(todo.priority ?? 2), 1),
                             3
                         );
+                        const dueLabel = todo.due
+                            ? formatDue(new Date(todo.due))
+                            : null;
+                        const dueColor =
+                            dueLabel === 'Overdue'
+                                ? 'text-red-500'
+                                : dueLabel === 'Today'
+                                  ? 'text-indigo-500 dark:text-indigo-400'
+                                  : 'text-gray-400 dark:text-gray-500';
+
                         return (
                             <div
                                 key={todo.id}
-                                className="group flex items-start gap-2 rounded px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150"
+                                className="group flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150"
                             >
                                 <Checkbox
                                     checked={false}
@@ -448,52 +450,41 @@ export default function TodosWidget() {
                                         handleToggle(todo, true)
                                     }
                                     disabled={busy}
-                                    className="mt-0.5 shrink-0"
+                                    className="shrink-0"
                                 />
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                        <span
-                                            className={[
-                                                'h-1.5 w-1.5 rounded-full shrink-0',
-                                                PRIORITY_DOT[pr] ||
-                                                    PRIORITY_DOT[2],
-                                            ].join(' ')}
-                                        />
-                                        <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                            {todo.title}
-                                        </span>
-                                    </div>
-                                    {todo.due && (
-                                        <span
-                                            className={[
-                                                'text-[11px] font-mono tabular-nums ml-3',
-                                                formatDue(
-                                                    new Date(todo.due)
-                                                ) === 'Overdue'
-                                                    ? 'text-red-500'
-                                                    : formatDue(
-                                                            new Date(todo.due)
-                                                        ) === 'Today'
-                                                      ? 'text-blue-500'
-                                                      : 'text-gray-400 dark:text-gray-500',
-                                            ].join(' ')}
-                                        >
-                                            {formatDue(new Date(todo.due))}
-                                        </span>
-                                    )}
-                                </div>
+                                <span
+                                    className={[
+                                        'h-2 w-2 rounded-full shrink-0',
+                                        PRIORITY_DOT[pr] || PRIORITY_DOT[2],
+                                    ].join(' ')}
+                                />
+                                <span className="flex-1 min-w-0 text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                    {todo.title}
+                                </span>
+                                {dueLabel && (
+                                    <span
+                                        className={[
+                                            'text-[11px] font-mono tabular-nums shrink-0',
+                                            dueColor,
+                                        ].join(' ')}
+                                    >
+                                        {dueLabel}
+                                    </span>
+                                )}
                                 <button
                                     onClick={() => startEdit(todo)}
-                                    className="opacity-0 group-hover:opacity-100 text-[11px] text-gray-400 hover:text-blue-500 transition-all duration-150 shrink-0 px-1"
+                                    className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-all duration-150 shrink-0"
+                                    title="Edit"
                                 >
-                                    edit
+                                    <PencilIcon size={11} />
                                 </button>
                                 <button
                                     onClick={() => handleDelete(todo.id)}
                                     disabled={busy}
-                                    className="opacity-0 group-hover:opacity-100 text-[11px] text-gray-400 hover:text-red-500 transition-all duration-150 shrink-0 px-1"
+                                    className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 text-gray-400 hover:text-red-500 transition-all duration-150 shrink-0"
+                                    title="Delete"
                                 >
-                                    del
+                                    <Trash2Icon size={11} />
                                 </button>
                             </div>
                         );

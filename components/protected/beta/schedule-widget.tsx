@@ -15,7 +15,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, CalendarIcon } from 'lucide-react';
 
 const PERIOD_FIELDS: (keyof Period)[] = [
     'period',
@@ -68,7 +68,8 @@ function normalizeScheduleResponse(value: unknown): ScheduleResponse | null {
 }
 
 function schedulesMatch(a: ScheduleResponse, b: ScheduleResponse): boolean {
-    if (a.date !== b.date || a.periods.length !== b.periods.length) return false;
+    if (a.date !== b.date || a.periods.length !== b.periods.length)
+        return false;
     return a.periods.every((period, index) => {
         const other = b.periods[index];
         if (!other) return false;
@@ -116,9 +117,7 @@ export default function ScheduleWidget() {
 
     const [fullOpen, setFullOpen] = useState(false);
     const [browseDate, setBrowseDate] = useState<Date>(new Date());
-    const [browseData, setBrowseData] = useState<ScheduleResponse | null>(
-        null
-    );
+    const [browseData, setBrowseData] = useState<ScheduleResponse | null>(null);
     const [browseLoading, setBrowseLoading] = useState(false);
     const browseIdRef = useRef(0);
 
@@ -225,6 +224,11 @@ export default function ScheduleWidget() {
         fetchBrowseSchedule(next);
     }
 
+    function handleGoToday() {
+        setBrowseDate(new Date());
+        fetchBrowseSchedule(new Date());
+    }
+
     const formatCountdown = (seconds: number) => {
         const h = Math.floor(seconds / 3600);
         const m = Math.floor((seconds % 3600) / 60);
@@ -233,21 +237,24 @@ export default function ScheduleWidget() {
         return `${m}m ${s}s`;
     };
 
+    const progressPct = Math.round(periodProgress * 100);
+
     if (buffering) {
         return (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <WidgetCard label="Current Period">
+                <PeriodCard label="Current Period">
                     <div className="animate-pulse space-y-2">
-                        <div className="h-4 w-32 rounded bg-gray-100 dark:bg-gray-800" />
-                        <div className="h-3 w-24 rounded bg-gray-100 dark:bg-gray-800" />
+                        <div className="h-5 w-36 rounded-md bg-gray-100 dark:bg-gray-800" />
+                        <div className="h-3 w-28 rounded-md bg-gray-100 dark:bg-gray-800" />
+                        <div className="mt-3 h-1.5 w-full rounded-full bg-gray-100 dark:bg-gray-800" />
                     </div>
-                </WidgetCard>
-                <WidgetCard label="Next Period">
+                </PeriodCard>
+                <PeriodCard label="Next Period">
                     <div className="animate-pulse space-y-2">
-                        <div className="h-4 w-32 rounded bg-gray-100 dark:bg-gray-800" />
-                        <div className="h-3 w-24 rounded bg-gray-100 dark:bg-gray-800" />
+                        <div className="h-5 w-36 rounded-md bg-gray-100 dark:bg-gray-800" />
+                        <div className="h-3 w-28 rounded-md bg-gray-100 dark:bg-gray-800" />
                     </div>
-                </WidgetCard>
+                </PeriodCard>
             </div>
         );
     }
@@ -255,20 +262,12 @@ export default function ScheduleWidget() {
     return (
         <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <WidgetCard
-                    label="Current Period"
-                    badge={
-                        currentPeriod
-                            ? `${Math.round(periodProgress * 100)}%`
-                            : undefined
-                    }
-                >
+                <PeriodCard label="Current Period" active={!!currentPeriod}>
                     {currentPeriod ? (
                         <div>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                                    {currentPeriod.name ||
-                                        currentPeriod.course}
+                                <span className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+                                    {currentPeriod.name || currentPeriod.course}
                                 </span>
                                 <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
                                     P{currentPeriod.period}
@@ -278,16 +277,24 @@ export default function ScheduleWidget() {
                                 {currentPeriod.teacher} · Rm{' '}
                                 {currentPeriod.room}
                             </p>
-                            <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                            <p className="mt-0.5 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
                                 {currentPeriod.time1} – {currentPeriod.time2}
                             </p>
-                            <div className="mt-3 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                                <div
-                                    className="h-full rounded-full bg-blue-500 transition-all duration-1000"
-                                    style={{
-                                        width: `${Math.round(periodProgress * 100)}%`,
-                                    }}
-                                />
+                            <div className="mt-3">
+                                <div className="flex items-center justify-between mb-1">
+                                    <span className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                        Progress
+                                    </span>
+                                    <span className="text-[10px] font-mono tabular-nums text-indigo-500 dark:text-indigo-400">
+                                        {progressPct}%
+                                    </span>
+                                </div>
+                                <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-indigo-500 transition-all duration-1000"
+                                        style={{ width: `${progressPct}%` }}
+                                    />
+                                </div>
                             </div>
                         </div>
                     ) : (
@@ -295,30 +302,29 @@ export default function ScheduleWidget() {
                             No active period
                         </p>
                     )}
-                </WidgetCard>
+                </PeriodCard>
 
-                <WidgetCard
+                <PeriodCard
                     label="Next Period"
-                    badge={
-                        secondsUntilNext !== null
-                            ? formatCountdown(secondsUntilNext)
-                            : undefined
-                    }
-                    badgeMono
                     action={
                         <button
                             onClick={handleOpenFull}
-                            className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
+                            className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
                             title="View full schedule"
                         >
-                            <ExpandIcon size={12} />
+                            <CalendarIcon size={12} />
                         </button>
                     }
                 >
                     {nextPeriod ? (
                         <div>
+                            {secondsUntilNext !== null && (
+                                <p className="text-[11px] font-mono tabular-nums text-indigo-500 dark:text-indigo-400 mb-1.5">
+                                    in {formatCountdown(secondsUntilNext)}
+                                </p>
+                            )}
                             <div className="flex items-baseline gap-2">
-                                <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+                                <span className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                                     {nextPeriod.name || nextPeriod.course}
                                 </span>
                                 <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
@@ -328,7 +334,7 @@ export default function ScheduleWidget() {
                             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                                 {nextPeriod.teacher} · Rm {nextPeriod.room}
                             </p>
-                            <p className="mt-1 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                            <p className="mt-0.5 text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500">
                                 {nextPeriod.time1} – {nextPeriod.time2}
                             </p>
                         </div>
@@ -337,7 +343,7 @@ export default function ScheduleWidget() {
                             No more periods today
                         </p>
                     )}
-                </WidgetCard>
+                </PeriodCard>
             </div>
 
             <Dialog open={fullOpen} onOpenChange={setFullOpen}>
@@ -349,24 +355,36 @@ export default function ScheduleWidget() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
                         <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
-                            onClick={() => handleDateNav(-1)}
+                            onClick={handleGoToday}
+                            className="text-xs h-7 px-2"
                         >
-                            <ChevronLeftIcon size={16} />
+                            Today
                         </Button>
-                        <span className="text-sm font-medium">
-                            {formatDateDisplay(browseDate)}
-                        </span>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDateNav(1)}
-                        >
-                            <ChevronRightIcon size={16} />
-                        </Button>
+                        <div className="flex items-center gap-1 ml-auto">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDateNav(-1)}
+                                className="h-7 w-7 p-0"
+                            >
+                                <ChevronLeftIcon size={14} />
+                            </Button>
+                            <span className="text-sm font-medium w-32 text-center tabular-nums">
+                                {formatDateDisplay(browseDate)}
+                            </span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDateNav(1)}
+                                className="h-7 w-7 p-0"
+                            >
+                                <ChevronRightIcon size={14} />
+                            </Button>
+                        </div>
                     </div>
 
                     {browseLoading && !browseData ? (
@@ -374,7 +392,7 @@ export default function ScheduleWidget() {
                             {[1, 2, 3, 4].map((i) => (
                                 <div
                                     key={i}
-                                    className="animate-pulse h-16 rounded bg-gray-100 dark:bg-gray-800"
+                                    className="animate-pulse h-14 rounded-lg bg-gray-100 dark:bg-gray-800"
                                 />
                             ))}
                         </div>
@@ -400,25 +418,22 @@ export default function ScheduleWidget() {
                                 return (
                                     <div
                                         key={period.period}
-                                        className="rounded-lg border border-gray-200 dark:border-gray-800 p-3 flex items-start justify-between gap-4"
+                                        className="rounded-lg border border-gray-200 dark:border-gray-800 p-3 flex items-center justify-between gap-4"
                                     >
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
-                                                    P{period.period}
-                                                </span>
-                                                <span className="font-semibold text-sm">
+                                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                                            <span className="text-[11px] font-mono text-gray-400 dark:text-gray-500 shrink-0 w-5">
+                                                P{period.period}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="font-medium text-sm truncate">
                                                     {period.name ||
                                                         period.course}
-                                                </span>
+                                                </p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    {period.teacher} · Rm{' '}
+                                                    {period.room}
+                                                </p>
                                             </div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                {period.teacher} · Rm{' '}
-                                                {period.room}
-                                            </p>
-                                            <p className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-0.5">
-                                                {period.course.toUpperCase()}
-                                            </p>
                                         </div>
                                         <span className="text-xs font-mono tabular-nums text-gray-500 dark:text-gray-400 shrink-0 text-right">
                                             {period.time1}
@@ -434,59 +449,37 @@ export default function ScheduleWidget() {
                             No schedule data available for this date.
                         </p>
                     )}
-
-                    <div className="flex justify-center pt-2">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setBrowseDate(new Date());
-                                fetchBrowseSchedule(new Date());
-                            }}
-                        >
-                            Today
-                        </Button>
-                    </div>
                 </DialogContent>
             </Dialog>
         </>
     );
 }
 
-function WidgetCard({
+function PeriodCard({
     label,
-    badge,
-    badgeMono,
+    active,
     action,
     children,
 }: {
     label: string;
-    badge?: string;
-    badgeMono?: boolean;
+    active?: boolean;
     action?: React.ReactNode;
     children: React.ReactNode;
 }) {
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4">
+        <div
+            className={[
+                'rounded-lg border p-4 transition-colors duration-200',
+                active
+                    ? 'border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20'
+                    : 'border-gray-200 dark:border-gray-800',
+            ].join(' ')}
+        >
             <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <span className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
                     {label}
                 </span>
-                <div className="flex items-center gap-1">
-                    {badge && (
-                        <span
-                            className={[
-                                'text-[11px] text-gray-400 dark:text-gray-500',
-                                badgeMono
-                                    ? 'font-mono tabular-nums'
-                                    : 'font-medium',
-                            ].join(' ')}
-                        >
-                            {badge}
-                        </span>
-                    )}
-                    {action}
-                </div>
+                {action}
             </div>
             {children}
         </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { RefreshCwIcon, ListIcon } from 'lucide-react';
 import AnnouncementDetailDialog from '@/components/protected/announcement-detail-dialog';
 import BrowseAnnouncementsDialog from '@/components/protected/browse-announcements-dialog';
@@ -87,10 +86,10 @@ export default function AnnouncementsWidget() {
     const displayed = showAll ? [...relevant, ...nonRelevant] : relevant;
 
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
+        <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
                         Announcements
                     </span>
                     {!loading && relevant.length > 0 && (
@@ -103,16 +102,16 @@ export default function AnnouncementsWidget() {
                     {nonRelevant.length > 0 && (
                         <button
                             onClick={() => setShowAll(!showAll)}
-                            className="text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-150 px-1"
+                            className="text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-150 px-1.5 py-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800"
                         >
                             {showAll
-                                ? 'Urgent'
+                                ? 'Relevant'
                                 : `All (${relevant.length + nonRelevant.length})`}
                         </button>
                     )}
                     <button
                         onClick={() => setBrowseOpen(true)}
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
+                        className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150"
                         title="Browse all"
                     >
                         <ListIcon size={14} />
@@ -120,7 +119,7 @@ export default function AnnouncementsWidget() {
                     <button
                         onClick={handleRefresh}
                         disabled={refreshing}
-                        className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150 disabled:opacity-50"
+                        className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150 disabled:opacity-50"
                         title="Refresh"
                     >
                         <RefreshCwIcon
@@ -136,7 +135,7 @@ export default function AnnouncementsWidget() {
                     {[1, 2].map((i) => (
                         <div
                             key={i}
-                            className="animate-pulse h-12 rounded bg-gray-100 dark:bg-gray-800"
+                            className="animate-pulse h-12 rounded-md bg-gray-100 dark:bg-gray-800"
                         />
                     ))}
                 </div>
@@ -145,7 +144,7 @@ export default function AnnouncementsWidget() {
                     No announcements
                 </p>
             ) : (
-                <div className="flex flex-col gap-1 max-h-[320px] overflow-y-auto">
+                <div className="flex flex-col gap-0.5 max-h-[280px] overflow-y-auto">
                     {displayed.map((ann) => {
                         const isAdmin = ann.course === SCHOOL_ADMIN_LABEL;
                         return (
@@ -155,10 +154,10 @@ export default function AnnouncementsWidget() {
                                     setSelected(ann);
                                     setDetailOpen(true);
                                 }}
-                                className="flex flex-col gap-0.5 rounded px-2 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150 group w-full"
+                                className="flex flex-col gap-0.5 rounded-md px-2 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150 group w-full"
                             >
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate transition-colors duration-150">
+                                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition-colors duration-150">
                                         {ann.title}
                                     </span>
                                 </div>
@@ -166,19 +165,16 @@ export default function AnnouncementsWidget() {
                                     <span className="font-mono tabular-nums">
                                         {formatDate(ann.published_at)}
                                     </span>
-                                    <Badge
-                                        variant={
-                                            isAdmin ? 'outline' : 'secondary'
-                                        }
+                                    <span
                                         className={[
-                                            'text-[10px] py-0 px-1.5 h-4',
+                                            'text-[10px] px-1.5 py-0.5 rounded font-medium',
                                             isAdmin
-                                                ? 'border-blue-500/60 text-blue-600 dark:text-blue-300'
-                                                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                                                ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400',
                                         ].join(' ')}
                                     >
                                         {ann.course}
-                                    </Badge>
+                                    </span>
                                 </div>
                                 {ann.ai_summary && (
                                     <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1 mt-0.5">

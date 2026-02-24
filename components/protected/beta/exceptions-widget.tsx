@@ -181,10 +181,10 @@ export default function ExceptionsWidget() {
     }
 
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
+        <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-[11px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500">
                         Schedule Exceptions
                     </span>
                     {!loading && upcoming.length > 0 && (
@@ -202,7 +202,7 @@ export default function ExceptionsWidget() {
                         }}
                     >
                         <DialogTrigger asChild>
-                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                            <button className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
                                 <PlusIcon size={14} />
                             </button>
                         </DialogTrigger>
@@ -232,7 +232,7 @@ export default function ExceptionsWidget() {
                         }}
                     >
                         <DialogTrigger asChild>
-                            <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                            <button className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
                                 <EllipsisIcon size={14} />
                             </button>
                         </DialogTrigger>
@@ -254,9 +254,7 @@ export default function ExceptionsWidget() {
                                             draft={editDraft}
                                             setDraft={setEditDraft}
                                             onSubmit={saveEdit}
-                                            onCancel={() =>
-                                                setEditingId(null)
-                                            }
+                                            onCancel={() => setEditingId(null)}
                                             busy={busy}
                                             submitLabel="Save"
                                         />
@@ -287,7 +285,7 @@ export default function ExceptionsWidget() {
                                                                     'text-[10px] px-1.5 py-0.5 rounded font-medium',
                                                                     exc.empty
                                                                         ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                                                                        : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300',
+                                                                        : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400',
                                                                 ].join(' ')}
                                                             >
                                                                 {exc.empty
@@ -349,22 +347,22 @@ export default function ExceptionsWidget() {
                     {[1, 2].map((i) => (
                         <div
                             key={i}
-                            className="animate-pulse h-8 rounded bg-gray-100 dark:bg-gray-800"
+                            className="animate-pulse h-8 rounded-md bg-gray-100 dark:bg-gray-800"
                         />
                     ))}
                 </div>
             ) : upcoming.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
+                <p className="text-sm text-gray-400 dark:text-gray-500 py-3 text-center">
                     No upcoming exceptions
                 </p>
             ) : (
-                <div className="flex flex-col gap-1 max-h-[240px] overflow-y-auto">
+                <div className="flex flex-col gap-0.5 max-h-[200px] overflow-y-auto">
                     {upcoming.map((exc) => {
                         const days = daysUntil(exc.date_mmddyy);
                         return (
                             <div
                                 key={exc.id}
-                                className="flex items-center gap-3 rounded px-2 py-1.5"
+                                className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150"
                             >
                                 <span className="text-[11px] font-mono tabular-nums text-gray-400 dark:text-gray-500 w-20 shrink-0">
                                     {formatDisplayDate(exc.date_mmddyy)}
@@ -377,7 +375,7 @@ export default function ExceptionsWidget() {
                                         'text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0',
                                         exc.empty
                                             ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                                            : 'bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300',
+                                            : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400',
                                     ].join(' ')}
                                 >
                                     {exc.empty ? 'Day off' : 'Modified'}
