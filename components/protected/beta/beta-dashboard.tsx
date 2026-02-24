@@ -19,9 +19,9 @@ export default function BetaDashboard() {
                     <div className="flex flex-col gap-4">
                         <EventsWidget />
                         <AnnouncementsWidget />
+                        <ExceptionsWidget />
                     </div>
                 </div>
-                <ExceptionsWidget />
             </div>
         </ToastProvider>
     );

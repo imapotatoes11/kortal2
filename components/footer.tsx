@@ -44,6 +44,12 @@ export default function Footer() {
                         >
                             Experiments
                         </Link>
+                        <Link
+                            href="/protected/beta"
+                            className="text-sm font-medium hover:underline underline-offset-4"
+                        >
+                            Beta
+                        </Link>
                     </nav>
                 </div>
 
