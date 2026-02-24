@@ -138,7 +138,9 @@ export const signOutAction = async () => {
     return redirect('/');
 };
 
-export const createEventAction = async (formData: FormData) => {
+export const createEventAction = async (
+    formData: FormData
+): Promise<{ success: boolean; message: string }> => {
     const supabase = await createClient();
 
     // Get form data
@@ -150,12 +152,6 @@ export const createEventAction = async (formData: FormData) => {
     const location = formData.get('eventLocation') as string;
     const description = formData.get('eventDescription') as string;
 
-    // // Generate date-mmddyy format from the date input
-    // const dateObj = new Date(date);
-    // const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    // const day = String(dateObj.getDate()).padStart(2, "0");
-    // const year = String(dateObj.getFullYear()).slice(-2);
-    // const dateMmddyy = `${month}-${day}-${year}`;
     // Generate date-mmddyy format from the date input (YYYY-MM-DD)
     // Parse directly from string to avoid timezone issues
     const [year, month, day] = date.split('-');
@@ -164,7 +160,7 @@ export const createEventAction = async (formData: FormData) => {
     // Combine date and time for datetime field
     const datetime = allDay ? date : `${date}T${time}`;
 
-    const { data, error } = await supabase.from('events').insert([
+    const { error } = await supabase.from('events').insert([
         {
             name: name,
             type: type,
@@ -178,10 +174,10 @@ export const createEventAction = async (formData: FormData) => {
 
     if (error) {
         console.error(error);
-        return encodedRedirect('error', '/protected', 'Event creation failed');
+        return { success: false, message: 'Event creation failed' };
     }
 
-    return encodedRedirect('success', '/protected', 'Event created');
+    return { success: true, message: 'Event created' };
 };
 
 export const updateEventAction = async (formData: FormData) => {

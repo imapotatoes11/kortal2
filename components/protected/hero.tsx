@@ -268,7 +268,7 @@ export default function Hero() {
                     </div> */}
                     {!!timeRemainingToNextEvent && (
                         <div className="text-sm text-gray-600 dark:text-gray-400 flex flex-row gap-1.5 justify-center items-center">
-                            Next event: {parseEvent(nextEvent)}
+                            Next event: <ParseEvent event={nextEvent} />
                             in{' '}
                             {timeRemainingToNextEvent ? (
                                 <AnimatedCountdown
@@ -312,21 +312,22 @@ const formatEventDateTime = (datetime: string) => {
     return date.toLocaleString();
 };
 
-const parseEvent = (event: Event | null) => {
+const ParseEvent = ({ event }: { event: Event | null }) => {
     const [open, setOpen] = useState(false);
 
     if (!event) return null;
 
     return (
-        <Dialog>
-            <DialogTrigger onClick={() => setOpen(true)}>
-                <motion.div
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <motion.button
                     className="cursor-pointer px-2 py-1 border border-gray-200 dark:border-gray-800 rounded-md hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors duration-150 text-sm font-medium"
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
+                    aria-label={`View details for ${event.name}`}
                 >
                     {event.name}
-                </motion.div>
+                </motion.button>
             </DialogTrigger>
             <EventDetailsModal
                 event={event}
