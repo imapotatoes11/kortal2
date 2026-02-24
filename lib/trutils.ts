@@ -90,3 +90,12 @@ export async function getUpcomingEventsThisWeek() {
         .order('datetime', { ascending: true });
     return data;
 }
+
+export async function getAllEvents() {
+    const supabase = await createClient();
+    const { data } = await supabase
+        .from('events')
+        .select('*')
+        .order('datetime', { ascending: false });
+    return data;
+}
