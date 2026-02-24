@@ -7,10 +7,12 @@ import TodosWidget from './todos-widget';
 import EventsWidget from './events-widget';
 import AnnouncementsWidget from './announcements-widget';
 import ExceptionsWidget from './exceptions-widget';
+import { LightRays } from '@/components/magicui/light-rays';
 
 export default function V2Dashboard() {
     return (
         <ToastProvider>
+            <LightRays />
             <div className="flex flex-col gap-6 pb-12">
                 <StatusHeader />
                 <ScheduleWidget />

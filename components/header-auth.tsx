@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { createClient } from '@/utils/supabase/server';
-import NewEventDialog from './new-event-dialog';
+import NewItemDropdown from './new-item-dropdown';
 
 export default async function AuthButton() {
     const supabase = await createClient();
@@ -69,7 +69,7 @@ export default async function AuthButton() {
                 {/*<Button asChild variant="outline">
                     <Link href="/protected?legacy">Legacy Dashboard</Link>
                 </Button>*/}
-                <NewEventDialog />
+                <NewItemDropdown />
                 <form action={signOutAction}>
                     <Button type="submit" variant={'outline'}>
                         Sign out

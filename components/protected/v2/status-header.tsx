@@ -111,10 +111,7 @@ export default function StatusHeader() {
                             : undefined
                     }
                 />
-                <MetricCard
-                    label="Events today"
-                    value={eventCount}
-                />
+                <MetricCard label="Events today" value={eventCount} />
                 <MetricCard
                     label="Next event"
                     textValue={
@@ -158,7 +155,7 @@ function MetricCard({
               : '--';
 
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-3">
+        <div className="rounded-md bg-white dark:bg-black/80 border border-gray-200 dark:border-gray-800 p-3">
             <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                 {label}
             </p>

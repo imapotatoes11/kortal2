@@ -87,7 +87,7 @@ export default function AnnouncementsWidget() {
     const displayed = showAll ? [...relevant, ...nonRelevant] : relevant;
 
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
+        <div className="rounded-md bg-white dark:bg-black/80 border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">

@@ -68,7 +68,8 @@ function normalizeScheduleResponse(value: unknown): ScheduleResponse | null {
 }
 
 function schedulesMatch(a: ScheduleResponse, b: ScheduleResponse): boolean {
-    if (a.date !== b.date || a.periods.length !== b.periods.length) return false;
+    if (a.date !== b.date || a.periods.length !== b.periods.length)
+        return false;
     return a.periods.every((period, index) => {
         const other = b.periods[index];
         if (!other) return false;
@@ -116,9 +117,7 @@ export default function ScheduleWidget() {
 
     const [fullOpen, setFullOpen] = useState(false);
     const [browseDate, setBrowseDate] = useState<Date>(new Date());
-    const [browseData, setBrowseData] = useState<ScheduleResponse | null>(
-        null
-    );
+    const [browseData, setBrowseData] = useState<ScheduleResponse | null>(null);
     const [browseLoading, setBrowseLoading] = useState(false);
     const browseIdRef = useRef(0);
 
@@ -267,8 +266,7 @@ export default function ScheduleWidget() {
                         <div>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-base font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                                    {currentPeriod.name ||
-                                        currentPeriod.course}
+                                    {currentPeriod.name || currentPeriod.course}
                                 </span>
                                 <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
                                     P{currentPeriod.period}
@@ -467,7 +465,7 @@ function WidgetCard({
     children: React.ReactNode;
 }) {
     return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4">
+        <div className="rounded-md bg-white dark:bg-black/80 border border-gray-200 dark:border-gray-800 p-4">
             <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     {label}
