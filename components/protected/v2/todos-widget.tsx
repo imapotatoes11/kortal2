@@ -24,7 +24,10 @@ import {
     priorityClassName,
     formatShortDue,
 } from '@/components/protected/todo/utils';
-import type { TodoDraft, TodoEditDraft } from '@/components/protected/todo/utils';
+import type {
+    TodoDraft,
+    TodoEditDraft,
+} from '@/components/protected/todo/utils';
 import { useToast } from './toast-context';
 
 const PRIORITY_DOT: Record<number, string> = {
@@ -91,9 +94,7 @@ export default function TodosWidget() {
             );
             if (ok)
                 toast(
-                    nextCompleted
-                        ? 'Todo completed'
-                        : 'Todo marked incomplete',
+                    nextCompleted ? 'Todo completed' : 'Todo marked incomplete',
                     'success'
                 );
             await refresh();
@@ -225,10 +226,7 @@ export default function TodosWidget() {
                                     Add a new todo item.
                                 </DialogDescription>
                             </DialogHeader>
-                            <AddTodoForm
-                                onCreate={handleCreate}
-                                busy={busy}
-                            />
+                            <AddTodoForm onCreate={handleCreate} busy={busy} />
                         </DialogContent>
                     </Dialog>
 
@@ -306,13 +304,9 @@ export default function TodosWidget() {
                                                                         todo.completed
                                                                             ? 'line-through opacity-70'
                                                                             : '',
-                                                                    ].join(
-                                                                        ' '
-                                                                    )}
+                                                                    ].join(' ')}
                                                                 >
-                                                                    {
-                                                                        todo.title
-                                                                    }
+                                                                    {todo.title}
                                                                 </p>
                                                                 <span
                                                                     className={[
@@ -320,9 +314,7 @@ export default function TodosWidget() {
                                                                         priorityClassName(
                                                                             pr
                                                                         ),
-                                                                    ].join(
-                                                                        ' '
-                                                                    )}
+                                                                    ].join(' ')}
                                                                     title={`Priority ${pr} (${formatPriorityText(pr)})`}
                                                                 >
                                                                     {pr}

@@ -66,9 +66,9 @@ export default async function AuthButton() {
             })()}
             , {profile?.display_name}!
             <div className="flex items-center gap-2">
-                <Button asChild variant="outline">
+                {/*<Button asChild variant="outline">
                     <Link href="/protected?legacy">Legacy Dashboard</Link>
-                </Button>
+                </Button>*/}
                 <NewEventDialog />
                 <form action={signOutAction}>
                     <Button type="submit" variant={'outline'}>

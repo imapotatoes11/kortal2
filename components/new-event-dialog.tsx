@@ -11,6 +11,7 @@ import {
     DialogTrigger,
 } from './ui/dialog';
 import EventForm from './create-event-form';
+import { PlusIcon } from 'lucide-react';
 
 export default function NewEventDialog() {
     const [open, setOpen] = useState(false);
@@ -18,7 +19,10 @@ export default function NewEventDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="default">New Event</Button>
+                {/*<Button variant="default">New Event</Button>*/}
+                <button className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 transition-colors duration-150">
+                    <PlusIcon size={14} />
+                </button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>

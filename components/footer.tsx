@@ -27,10 +27,10 @@ export default function Footer() {
                             Home
                         </Link>
                         <Link
-                            href="/protected/beta"
+                            href="/protected?legacy=true"
                             className="text-sm font-medium hover:underline underline-offset-4"
                         >
-                            Beta
+                            Legacy
                         </Link>
                         <Link
                             href="/protected/test"

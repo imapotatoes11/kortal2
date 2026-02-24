@@ -8,6 +8,7 @@ import {
 } from '@/lib/trutils';
 import { Dialog } from '@/components/ui/dialog';
 import { EventDetailsModal } from '@/components/protected/event-details-modal';
+import NewEventDialog from '@/components/new-event-dialog';
 
 function formatTime(datetime: string, allDay: boolean): string {
     if (allDay) return 'All day';
@@ -55,9 +56,12 @@ export default function EventsWidget() {
 
     return (
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                Events
-            </span>
+            <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    Events
+                </span>
+                <NewEventDialog />
+            </div>
 
             {loading ? (
                 <div className="space-y-2">
