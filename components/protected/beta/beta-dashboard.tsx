@@ -13,12 +13,16 @@ export default function BetaDashboard() {
         <ToastProvider>
             <div className="flex flex-col gap-6 pb-12">
                 <StatusHeader />
-                <ScheduleWidget />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <TodosWidget />
-                    <EventsWidget />
-                    <AnnouncementsWidget />
-                    <ExceptionsWidget />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-7 flex flex-col gap-6">
+                        <TodosWidget />
+                        <EventsWidget />
+                    </div>
+                    <div className="lg:col-span-5 flex flex-col gap-6">
+                        <ScheduleWidget />
+                        <ExceptionsWidget />
+                        <AnnouncementsWidget />
+                    </div>
                 </div>
             </div>
         </ToastProvider>

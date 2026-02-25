@@ -55,9 +55,11 @@ export default function EventsWidget() {
 
     return (
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                Events
-            </span>
+            <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    Events
+                </span>
+            </div>
 
             {loading ? (
                 <div className="space-y-2">
@@ -70,9 +72,11 @@ export default function EventsWidget() {
                 </div>
             ) : (todayEvents || []).length === 0 &&
               (weekEvents || []).length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
-                    No upcoming events
-                </p>
+                <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-lg my-2">
+                    <p className="text-sm text-gray-400 dark:text-gray-500">
+                        No upcoming events
+                    </p>
+                </div>
             ) : (
                 <div className="flex flex-col gap-3 max-h-[320px] overflow-y-auto">
                     {(todayEvents || []).length > 0 && (

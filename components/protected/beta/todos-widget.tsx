@@ -27,10 +27,10 @@ import {
 import type { TodoDraft, TodoEditDraft } from '@/components/protected/todo/utils';
 import { useToast } from './toast-context';
 
-const PRIORITY_DOT: Record<number, string> = {
-    3: 'bg-red-500',
-    2: 'bg-yellow-500',
-    1: 'bg-gray-300 dark:bg-gray-600',
+const PRIORITY_COLOR: Record<number, string> = {
+    3: 'border-l-red-500 bg-red-50 dark:bg-red-950/20',
+    2: 'border-l-yellow-500 bg-yellow-50 dark:bg-yellow-950/20',
+    1: 'border-l-gray-300 dark:border-l-gray-600',
 };
 
 function formatDue(date: Date): string {
@@ -202,11 +202,11 @@ export default function TodosWidget() {
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                         Todos
                     </span>
                     {!loading && incomplete.length > 0 && (
-                        <span className="text-[11px] font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                        <span className="text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded-full">
                             {incomplete.length}
                         </span>
                     )}
@@ -425,11 +425,16 @@ export default function TodosWidget() {
                     ))}
                 </div>
             ) : incomplete.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
-                    {completed.length > 0
-                        ? `All caught up. ${completed.length} completed.`
-                        : 'No todos yet.'}
-                </p>
+                <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-lg my-2">
+                    <p className="text-sm text-gray-400 dark:text-gray-500 mb-3">
+                        {completed.length > 0
+                            ? `All caught up. ${completed.length} completed.`
+                            : 'No todos yet.'}
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
+                        Create Todo
+                    </Button>
+                </div>
             ) : (
                 <div className="flex flex-col gap-1 max-h-[320px] overflow-y-auto">
                     {incomplete.map((todo) => {
@@ -440,7 +445,7 @@ export default function TodosWidget() {
                         return (
                             <div
                                 key={todo.id}
-                                className="group flex items-start gap-2 rounded px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors duration-150"
+                                className={['group flex items-start gap-2 rounded px-3 py-2 transition-colors duration-150 border-l-4', PRIORITY_COLOR[pr] || PRIORITY_COLOR[2], 'hover:bg-gray-100 dark:hover:bg-gray-800'].join(' ')}
                             >
                                 <Checkbox
                                     checked={false}
@@ -452,13 +457,7 @@ export default function TodosWidget() {
                                 />
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-1.5">
-                                        <span
-                                            className={[
-                                                'h-1.5 w-1.5 rounded-full shrink-0',
-                                                PRIORITY_DOT[pr] ||
-                                                    PRIORITY_DOT[2],
-                                            ].join(' ')}
-                                        />
+                                        
                                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                                             {todo.title}
                                         </span>
