@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import NumberFlow from '@number-flow/react';
 import type { Todo } from '@/lib/todo';
 import { getTodos, addTodo, updateTodo, deleteTodo } from '@/lib/todo';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -207,7 +208,7 @@ export default function TodosWidget() {
                     </span>
                     {!loading && incomplete.length > 0 && (
                         <span className="text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded-full">
-                            {incomplete.length}
+                            <NumberFlow value={incomplete.length} />
                         </span>
                     )}
                 </div>
