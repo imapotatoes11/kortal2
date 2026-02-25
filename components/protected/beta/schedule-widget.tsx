@@ -193,7 +193,7 @@ export default function ScheduleWidget() {
                                 <span className="font-mono text-xs text-gray-400 dark:text-gray-500 w-5 text-right">P{period.period}</span>
                                 <span className="font-medium text-sm text-gray-900 dark:text-gray-100 truncate">{period.name || period.course}</span>
                             </div>
-                            <span className="font-mono text-[11px] text-gray-500 dark:text-gray-400 sm:ml-auto pl-7 sm:pl-0">
+                            <span className="font-mono text-[11px] text-gray-500 dark:text-gray-400 sm:ml-auto pl-7 sm:pl-0 whitespace-nowrap">
                                 {period.time1} - {period.time2}
                             </span>
                         </div>

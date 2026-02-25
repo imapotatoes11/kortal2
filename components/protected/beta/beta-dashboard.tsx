@@ -14,11 +14,11 @@ export default function BetaDashboard() {
             <div className="flex flex-col gap-6 pb-12">
                 <StatusHeader />
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-8 flex flex-col gap-6">
+                    <div className="lg:col-span-7 flex flex-col gap-6">
                         <TodosWidget />
                         <EventsWidget />
                     </div>
-                    <div className="lg:col-span-4 flex flex-col gap-6">
+                    <div className="lg:col-span-5 flex flex-col gap-6">
                         <ScheduleWidget />
                         <ExceptionsWidget />
                         <AnnouncementsWidget />
