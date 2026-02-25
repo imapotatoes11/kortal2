@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getNextEvent, Event } from '@/lib/trutils';
 import { getScheduleForDate as getFallbackScheduleForDate, type Period, type ScheduleResponse } from '@/lib/kalepwa/fallbackSchedule';
 import axios from 'axios';
+import { Clock } from 'lucide-react';
 
 const PERIOD_FIELDS: (keyof Period)[] = [
     'period', 'course', 'name', 'teacher', 'room', 'time1', 'time2',
@@ -207,12 +208,22 @@ export default function StatusHeader() {
         return `${m}m ${s}s`;
     };
 
+    const isLateStart = scheduleData?.periods.some(p => p.time1 === '9:55 AM');
+
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white dark:bg-gray-950 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
             <div>
-                <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-                    {greeting}
-                </h1>
+                <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+                        {greeting}
+                    </h1>
+                    {isLateStart && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-900/30 dark:text-amber-400 dark:ring-amber-500/20">
+                            <Clock size={10} className="stroke-[3px]" />
+                            Late Start
+                        </span>
+                    )}
+                </div>
                 <p className="text-gray-500 dark:text-gray-400 mt-1">
                     {formattedDate} &middot; <span className="tabular-nums">{formattedTime}</span>
                 </p>
