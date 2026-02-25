@@ -1,16 +1,73 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { getTodos } from '@/lib/todo';
-import { getUpcomingEventsToday, getNextEvent, Event } from '@/lib/trutils';
+import { useState, useEffect, useRef } from 'react';
+import { getNextEvent, Event } from '@/lib/trutils';
+import { getScheduleForDate as getFallbackScheduleForDate, type Period, type ScheduleResponse } from '@/lib/kalepwa/fallbackSchedule';
+import axios from 'axios';
+
+const PERIOD_FIELDS: (keyof Period)[] = [
+    'period', 'course', 'name', 'teacher', 'room', 'time1', 'time2',
+];
+
+function getFormattedDate(date: Date): string {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const year = String(date.getFullYear()).slice(-2);
+    return `${month}-${day}-${year}`;
+}
+
+function normalizePeriod(entry: unknown): Period | null {
+    if (!entry || typeof entry !== 'object') return null;
+    const record = entry as Record<string, unknown>;
+    return {
+        period: typeof record.period === 'string' ? record.period : typeof record.period === 'number' ? String(record.period) : '',
+        course: typeof record.course === 'string' ? record.course : '',
+        name: typeof record.name === 'string' ? record.name : '',
+        teacher: typeof record.teacher === 'string' ? record.teacher : '',
+        room: typeof record.room === 'string' ? record.room : '',
+        time1: typeof record.time1 === 'string' ? record.time1 : '',
+        time2: typeof record.time2 === 'string' ? record.time2 : '',
+    } satisfies Period;
+}
+
+function normalizeScheduleResponse(value: unknown): ScheduleResponse | null {
+    if (!value || typeof value !== 'object') return null;
+    const record = value as Record<string, unknown>;
+    if (typeof record.date !== 'string') return null;
+    if (!Array.isArray(record.periods)) return null;
+    const periods: Period[] = [];
+    for (const entry of record.periods) {
+        const normalized = normalizePeriod(entry);
+        if (!normalized) return null;
+        periods.push(normalized);
+    }
+    return { date: record.date, periods } satisfies ScheduleResponse;
+}
+
+function schedulesMatch(a: ScheduleResponse, b: ScheduleResponse): boolean {
+    if (a.date !== b.date || a.periods.length !== b.periods.length) return false;
+    return a.periods.every((period, index) => {
+        const other = b.periods[index];
+        if (!other) return false;
+        return PERIOD_FIELDS.every((field) => period[field] === other[field]);
+    });
+}
+
+function parseTimeToMinutes(timeStr: string, isPm: boolean): number {
+    let [hour, minute] = timeStr.replaceAll(/[(AM)(PM)( )]/g, '').split(':').map(Number);
+    if (isPm && hour < 12) hour += 12;
+    return hour * 60 + minute;
+}
 
 export default function StatusHeader() {
     const [currentTime, setCurrentTime] = useState<Date>(new Date());
-    const [todoCount, setTodoCount] = useState<number | null>(null);
-    const [completedCount, setCompletedCount] = useState<number | null>(null);
-    const [eventCount, setEventCount] = useState<number | null>(null);
+    
     const [nextEvent, setNextEvent] = useState<Event | null>(null);
-    const [timeToNext, setTimeToNext] = useState<number>(0);
+
+    const [scheduleData, setScheduleData] = useState<ScheduleResponse | null>(null);
+    const requestIdRef = useRef(0);
+
+    const [upNext, setUpNext] = useState<{ type: 'event' | 'period', title: string, subtitle: string, countdown: number } | null>(null);
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -18,43 +75,108 @@ export default function StatusHeader() {
     }, []);
 
     useEffect(() => {
-        getTodos().then((todos) => {
-            setTodoCount(todos.filter((t) => !t.completed).length);
-            setCompletedCount(todos.filter((t) => t.completed).length);
-        });
-        getUpcomingEventsToday().then((events) => {
-            setEventCount(events?.length ?? 0);
-        });
         getNextEvent().then((event) => {
             setNextEvent(event);
         });
+
+        const dateStr = getFormattedDate(new Date());
+        const fallback = getFallbackScheduleForDate(dateStr);
+        setScheduleData(fallback);
+
+        const requestId = ++requestIdRef.current;
+        const url = `https://kaleflake.vercel.app/schedule/get/${dateStr}`;
+
+        axios.get(url, { timeout: 5000 }).then((res) => {
+            if (requestId !== requestIdRef.current) return;
+            const normalized = normalizeScheduleResponse(res.data);
+            if (normalized && !schedulesMatch(normalized, fallback)) {
+                setScheduleData(normalized);
+            }
+        }).catch(() => {});
     }, []);
 
     useEffect(() => {
-        if (!nextEvent?.datetime) {
-            setTimeToNext(0);
-            return;
-        }
-
         const compute = () => {
-            const [datePart, timePart] = nextEvent.datetime.split('T');
-            const [year, month, day] = datePart.split('-').map(Number);
-            const [hour, minute] = (timePart || '00:00').split(':').map(Number);
-            const eventTime = new Date(
-                year,
-                month - 1,
-                day,
-                hour,
-                minute
-            ).getTime();
-            const diff = eventTime - Date.now();
-            setTimeToNext(diff > 0 ? diff : 0);
+            const now = new Date();
+            const nowTimestamp = now.getTime();
+            
+            let nextPeriodStartMs: number | null = null;
+            let foundNextPeriod: Period | null = null;
+            let currentActivePeriod: Period | null = null;
+
+            if (scheduleData) {
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                const todayMidnightMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                
+                for (const period of scheduleData.periods) {
+                    const isPmStart = period.time1.includes('PM');
+                    const isPmEnd = period.time2.includes('PM');
+                    const startMin = parseTimeToMinutes(period.time1, isPmStart);
+                    const endMin = parseTimeToMinutes(period.time2, isPmEnd);
+
+                    if (nowMinutes >= startMin && nowMinutes <= endMin) {
+                        currentActivePeriod = period;
+                    }
+
+                    const startMs = todayMidnightMs + startMin * 60 * 1000;
+                    if (!foundNextPeriod && startMs > nowTimestamp) {
+                        foundNextPeriod = period;
+                        nextPeriodStartMs = startMs;
+                    }
+                }
+            }
+
+            let nextEventStartMs: number | null = null;
+            if (nextEvent?.datetime) {
+                const [datePart, timePart] = nextEvent.datetime.split('T');
+                const [year, month, day] = datePart.split('-').map(Number);
+                const [hour, minute] = (timePart || '00:00').split(':').map(Number);
+                nextEventStartMs = new Date(year, month - 1, day, hour, minute).getTime();
+                if (nextEventStartMs < nowTimestamp) {
+                    nextEventStartMs = null; 
+                }
+            }
+
+            let candidate: { type: 'event' | 'period', title: string, subtitle: string, countdown: number } | null = null;
+
+            if (currentActivePeriod) {
+                const isPmEnd = currentActivePeriod.time2.includes('PM');
+                const endMin = parseTimeToMinutes(currentActivePeriod.time2, isPmEnd);
+                const todayMidnightMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                const endMs = todayMidnightMs + endMin * 60 * 1000;
+                const remaining = endMs - nowTimestamp;
+                
+                candidate = {
+                    type: 'period',
+                    title: `P${currentActivePeriod.period}: ${currentActivePeriod.name || currentActivePeriod.course}`,
+                    subtitle: 'Ends in',
+                    countdown: remaining > 0 ? remaining : 0,
+                };
+            } else if (foundNextPeriod || nextEventStartMs) {
+                if (foundNextPeriod && nextPeriodStartMs && (!nextEventStartMs || nextPeriodStartMs < nextEventStartMs)) {
+                    candidate = {
+                        type: 'period',
+                        title: `P${foundNextPeriod.period}: ${foundNextPeriod.name || foundNextPeriod.course}`,
+                        subtitle: 'Starts in',
+                        countdown: nextPeriodStartMs - nowTimestamp,
+                    };
+                } else if (nextEvent && nextEventStartMs) {
+                    candidate = {
+                        type: 'event',
+                        title: nextEvent.name,
+                        subtitle: 'Starts in',
+                        countdown: nextEventStartMs - nowTimestamp,
+                    };
+                }
+            }
+
+            setUpNext(candidate);
         };
 
         compute();
         const timer = setInterval(compute, 1000);
         return () => clearInterval(timer);
-    }, [nextEvent]);
+    }, [scheduleData, nextEvent]);
 
     const greeting = (() => {
         const hour = currentTime.getHours();
@@ -81,99 +203,42 @@ export default function StatusHeader() {
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
-        if (h > 0) return `${h}h ${m}m`;
+        if (h > 0) return `${h}h ${m}m ${s}s`;
         return `${m}m ${s}s`;
     };
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                        {greeting}
-                    </h1>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {formattedDate}
-                    </p>
-                </div>
-                <span className="font-mono text-sm tabular-nums text-gray-400 dark:text-gray-500">
-                    {formattedTime}
-                </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <MetricCard
-                    label="Open todos"
-                    value={todoCount}
-                    sublabel={
-                        completedCount !== null && completedCount > 0
-                            ? `${completedCount} done`
-                            : undefined
-                    }
-                />
-                <MetricCard
-                    label="Events today"
-                    value={eventCount}
-                />
-                <MetricCard
-                    label="Next event"
-                    textValue={
-                        nextEvent
-                            ? nextEvent.name.length > 18
-                                ? nextEvent.name.slice(0, 18) + '...'
-                                : nextEvent.name
-                            : '--'
-                    }
-                />
-                <MetricCard
-                    label="Starts in"
-                    textValue={
-                        timeToNext > 0 ? formatCountdown(timeToNext) : '--'
-                    }
-                    mono
-                />
-            </div>
-        </div>
-    );
-}
-
-function MetricCard({
-    label,
-    value,
-    textValue,
-    sublabel,
-    mono,
-}: {
-    label: string;
-    value?: number | null;
-    textValue?: string;
-    sublabel?: string;
-    mono?: boolean;
-}) {
-    const displayValue =
-        textValue !== undefined
-            ? textValue
-            : value !== null && value !== undefined
-              ? String(value)
-              : '--';
-
-    return (
-        <div className="rounded-md border border-gray-200 dark:border-gray-800 p-3">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                {label}
-            </p>
-            <p
-                className={[
-                    'mt-1 text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100',
-                    mono ? 'font-mono tabular-nums' : '',
-                ].join(' ')}
-            >
-                {displayValue}
-            </p>
-            {sublabel && (
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
-                    {sublabel}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white dark:bg-gray-950 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+                    {greeting}
+                </h1>
+                <p className="text-gray-500 dark:text-gray-400 mt-1">
+                    {formattedDate} &middot; <span className="tabular-nums">{formattedTime}</span>
                 </p>
+            </div>
+
+            {upNext && (
+                <div className="flex flex-col bg-gray-50 dark:bg-gray-900 px-4 py-3 rounded-lg border border-gray-100 dark:border-gray-800 min-w-[200px]">
+                    <div className="flex items-center gap-2">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                        </span>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                            Up Next &middot; {upNext.type}
+                        </p>
+                    </div>
+                    <p className="mt-1.5 text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-[250px]">
+                        {upNext.title}
+                    </p>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{upNext.subtitle}</span>
+                        <span className="text-base font-mono font-medium tabular-nums text-gray-900 dark:text-gray-100">
+                            {formatCountdown(upNext.countdown)}
+                        </span>
+                    </div>
+                </div>
             )}
         </div>
     );

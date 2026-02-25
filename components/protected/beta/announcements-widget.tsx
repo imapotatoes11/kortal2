@@ -90,11 +90,11 @@ export default function AnnouncementsWidget() {
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                         Announcements
                     </span>
                     {!loading && relevant.length > 0 && (
-                        <span className="text-[11px] font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                        <span className="text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded-full">
                             {relevant.length}
                         </span>
                     )}
@@ -141,11 +141,14 @@ export default function AnnouncementsWidget() {
                     ))}
                 </div>
             ) : displayed.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
-                    No announcements
-                </p>
+                <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-lg mt-2">
+                    <p className="text-sm text-gray-400 dark:text-gray-500">
+                        No announcements
+                    </p>
+                </div>
             ) : (
-                <div className="flex flex-col gap-1 max-h-[320px] overflow-y-auto">
+            <div className="relative">
+                <div className="flex flex-col gap-1 max-h-[250px] overflow-y-auto pb-6">
                     {displayed.map((ann) => {
                         const isAdmin = ann.course === SCHOOL_ADMIN_LABEL;
                         return (
@@ -189,6 +192,8 @@ export default function AnnouncementsWidget() {
                         );
                     })}
                 </div>
+                <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white dark:from-gray-950 to-transparent pointer-events-none" />
+            </div>
             )}
 
             <AnnouncementDetailDialog

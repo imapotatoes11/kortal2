@@ -184,11 +184,11 @@ export default function ExceptionsWidget() {
         <div className="rounded-md border border-gray-200 dark:border-gray-800 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                         Schedule Exceptions
                     </span>
                     {!loading && upcoming.length > 0 && (
-                        <span className="text-[11px] font-mono tabular-nums text-gray-400 dark:text-gray-500">
+                        <span className="text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded-full">
                             {upcoming.length}
                         </span>
                     )}
@@ -354,9 +354,14 @@ export default function ExceptionsWidget() {
                     ))}
                 </div>
             ) : upcoming.length === 0 ? (
-                <p className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center">
-                    No upcoming exceptions
-                </p>
+                <div className="flex flex-col items-center justify-center py-6 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-lg mt-2">
+                    <p className="text-sm text-gray-400 dark:text-gray-500 mb-3">
+                        No upcoming exceptions
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
+                        Create Exception
+                    </Button>
+                </div>
             ) : (
                 <div className="flex flex-col gap-1 max-h-[240px] overflow-y-auto">
                     {upcoming.map((exc) => {
