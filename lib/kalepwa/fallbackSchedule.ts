@@ -42,7 +42,7 @@ const p2 = (p: string, t1: string, t2: string): Period => ({
 const p3 = (p: string, t1: string, t2: string): Period => ({
     period: p,
     course: 'CLN4U1-23',
-    name: 'Canadian and International Law',
+    name: 'Law',
     teacher: 'M. Melessanakis',
     room: '132',
     time1: t1,
