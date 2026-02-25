@@ -5,6 +5,7 @@ import { getNextEvent, Event } from '@/lib/trutils';
 import { getScheduleForDate as getFallbackScheduleForDate, type Period, type ScheduleResponse } from '@/lib/kalepwa/fallbackSchedule';
 import axios from 'axios';
 import { Clock } from 'lucide-react';
+import NumberFlow from '@number-flow/react';
 
 const PERIOD_FIELDS: (keyof Period)[] = [
     'period', 'course', 'name', 'teacher', 'room', 'time1', 'time2',
@@ -192,21 +193,18 @@ export default function StatusHeader() {
         day: 'numeric',
     });
 
-    const formattedTime = currentTime.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-    });
+    const clockHour = currentTime.getHours() % 12 || 12;
+    const clockMinute = currentTime.getMinutes();
+    const clockSecond = currentTime.getSeconds();
+    const clockAmPm = currentTime.getHours() >= 12 ? 'PM' : 'AM';
 
-    const formatCountdown = (ms: number) => {
-        const totalSec = Math.floor(ms / 1000);
+    const cdParts = upNext ? (() => {
+        const totalSec = Math.floor(upNext.countdown / 1000);
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
-        if (h > 0) return `${h}h ${m}m ${s}s`;
-        return `${m}m ${s}s`;
-    };
+        return { h, m, s };
+    })() : null;
 
     const isLateStart = scheduleData?.periods.some(p => p.time1 === '9:55 AM');
 
@@ -225,7 +223,7 @@ export default function StatusHeader() {
                     )}
                 </div>
                 <p className="text-gray-500 dark:text-gray-400 mt-1">
-                    {formattedDate} &middot; <span className="tabular-nums">{formattedTime}</span>
+                    {formattedDate} &middot; <span className="tabular-nums"><NumberFlow value={clockHour} />{':'}<NumberFlow value={clockMinute} format={{ minimumIntegerDigits: 2 }} />{':'}<NumberFlow value={clockSecond} format={{ minimumIntegerDigits: 2 }} />{' '}{clockAmPm}</span>
                 </p>
             </div>
 
@@ -245,8 +243,14 @@ export default function StatusHeader() {
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5">
                         <span className="text-xs text-gray-500 dark:text-gray-400">{upNext.subtitle}</span>
-                        <span className="text-base font-mono font-medium tabular-nums text-gray-900 dark:text-gray-100">
-                            {formatCountdown(upNext.countdown)}
+                        <span className="text-base font-mono font-medium tabular-nums text-gray-900 dark:text-gray-100 inline-flex items-baseline">
+                            {cdParts && cdParts.h > 0 && (
+                                <><NumberFlow value={cdParts.h} trend={-1} /><span>h&nbsp;</span></>
+                            )}
+                            <NumberFlow value={cdParts?.m ?? 0} trend={-1} />
+                            <span>m&nbsp;</span>
+                            <NumberFlow value={cdParts?.s ?? 0} trend={-1} />
+                            <span>s</span>
                         </span>
                     </div>
                 </div>

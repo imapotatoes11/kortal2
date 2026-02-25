@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import NumberFlow from '@number-flow/react';
 import type { ScheduleException } from '@/lib/schedule-exceptions';
 import {
     getScheduleExceptions,
@@ -189,7 +190,7 @@ export default function ExceptionsWidget() {
                     </span>
                     {!loading && upcoming.length > 0 && (
                         <span className="text-xs font-mono tabular-nums text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded-full">
-                            {upcoming.length}
+                            <NumberFlow value={upcoming.length} />
                         </span>
                     )}
                 </div>
@@ -393,7 +394,7 @@ export default function ExceptionsWidget() {
                                             ? 'today'
                                             : days === 1
                                               ? 'tmrw'
-                                              : `${days}d`}
+                                              : <><NumberFlow value={days} />d</>}
                                     </span>
                                 )}
                             </div>
